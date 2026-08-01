@@ -1,17 +1,43 @@
-# Rawabi Notes
+# 📝 Rawabi Notes
 
-A professional, AI-assisted note-taking workspace — a pixel-faithful implementation
-of the **Rawabi Notes** design system as a static, no-build frontend
-(**HTML + Tailwind (CDN) + vanilla JavaScript**).
+A modern and elegant note-taking platform that helps users create, organize, and manage notes through a clean, responsive, and intuitive workspace.
 
-The visual language is a restrained *"high-end utility"* aesthetic — the precision
-of tools like Linear with the calm, airy workspace feel of Notion — built on a muted
-amethyst palette, an 8pt spacing rhythm, and a Geist / Inter type pairing.
 
-> **Status:** Phase 1 (frontend) is complete and fully interactive on a
-> localStorage mock store. The data layer already mirrors the planned REST API,
-> so wiring the Spring Boot backend in a later phase is a configuration change,
-> not a rewrite.
+
+## 🌐 Live Demo
+
+🔗 https://rawabi-notes.netlify.app/
+---
+
+## ✨ Features
+
+- Dashboard
+- Rich Text Note Editor
+- Categories
+- Search Notes
+- Favorites
+- Pinned Notes
+- AI Writing Assistant
+- Responsive Design
+- User Authentication
+
+---
+
+## 🛠 Tech Stack
+
+- HTML5
+- CSS3
+- JavaScript
+- Tailwind CSS
+- LocalStorage
+
+
+
+---
+
+## 📌 Project Overview
+
+Rawabi Notes is designed as a modern productivity workspace that enables users to create, organize, and manage notes through an intuitive interface. The current version focuses on a fully interactive frontend powered by localStorage while maintaining a backend-ready architecture for future integration with Spring Boot and MySQL.
 
 ---
 
