@@ -8,7 +8,19 @@ A modern and elegant note-taking platform that helps users create, organize, and
 
 🔗 https://rawabi-notes.netlify.app/
 ---
+## 📸 Project Preview
 
+| Dashboard | All Notes |
+|-----------|-----------|
+| ![](screenshots/dashboard.png) | ![](screenshots/all-notes.png) |
+
+| AI Assistant | Categories |
+|--------------|------------|
+| ![](screenshots/ai-assistant.png) | ![](screenshots/categories.png) |
+
+| Profile | Settings |
+|---------|----------|
+| ![](screenshots/profile.png) | ![](screenshots/settings.png) | 
 ## ✨ Features
 
 - Dashboard
