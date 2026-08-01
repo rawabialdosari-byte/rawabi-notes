@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rawabi Notes — AI Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="js/tailwind.config.js"></script>
+<link href="css/styles.css" rel="stylesheet"/>
+<style>
+  .ai-gradient-border{position:relative;border-radius:16px;background:linear-gradient(135deg,#debaea,#f7d8ff,#fff7fd);}
+</style>
+</head>
+<body class="font-body-md text-on-surface">
+<div id="app-shell" data-active="ai-assistant" data-title="AI Assistant"></div>
+
+<main class="app-main">
+  <div class="flex flex-col xl:flex-row">
+    <section class="flex-grow flex flex-col bg-background relative overflow-y-auto">
+      <div class="max-w-[800px] mx-auto w-full px-lg py-xl flex flex-col gap-xl">
+        <div class="flex flex-col gap-lg">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">auto_awesome</span></div>
+            <h2 class="font-headline-lg text-headline-lg text-primary">Intelligent Workspace</h2>
+          </div>
+          <div class="ai-gradient-border p-1">
+            <textarea id="ai-input" class="w-full bg-white rounded-[15px] border-none focus:ring-0 font-body-lg text-body-lg p-lg min-h-[160px] resize-none text-on-surface placeholder-on-surface-variant/50 outline-none" placeholder="How can I help with your notes today?"></textarea>
+          </div>
+          <div class="flex flex-wrap gap-sm" id="ai-actions">
+            <button data-a="Summarize" class="flex items-center gap-2 px-md py-2 rounded-lg border border-outline-variant bg-white text-on-surface-variant font-label-md hover:bg-surface-container-low transition-colors shadow-sm"><span class="material-symbols-outlined text-[18px]">summarize</span> Summarize</button>
+            <button data-a="Rewrite" class="flex items-center gap-2 px-md py-2 rounded-lg border border-outline-variant bg-white text-on-surface-variant font-label-md hover:bg-surface-container-low transition-colors shadow-sm"><span class="material-symbols-outlined text-[18px]">edit_note</span> Rewrite</button>
+            <button data-a="Improve Writing" class="flex items-center gap-2 px-md py-2 rounded-lg border border-outline-variant bg-white text-on-surface-variant font-label-md hover:bg-surface-container-low transition-colors shadow-sm"><span class="material-symbols-outlined text-[18px]">magic_button</span> Improve Writing</button>
+            <button data-a="Generate Title" class="flex items-center gap-2 px-md py-2 rounded-lg border border-outline-variant bg-white text-on-surface-variant font-label-md hover:bg-surface-container-low transition-colors shadow-sm"><span class="material-symbols-outlined text-[18px]">title</span> Generate Title</button>
+            <button data-a="Generate Tags" class="flex items-center gap-2 px-md py-2 rounded-lg border border-outline-variant bg-white text-on-surface-variant font-label-md hover:bg-surface-container-low transition-colors shadow-sm"><span class="material-symbols-outlined text-[18px]">sell</span> Generate Tags</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-md">
+          <div class="flex justify-between items-center">
+            <h3 class="font-label-md text-on-surface-variant uppercase tracking-wider">Latest Output</h3>
+            <div class="flex gap-2">
+              <button class="p-1.5 rounded-full hover:bg-surface-container-low text-on-surface-variant"><span class="material-symbols-outlined text-md">thumb_up</span></button>
+              <button class="p-1.5 rounded-full hover:bg-surface-container-low text-on-surface-variant"><span class="material-symbols-outlined text-md">thumb_down</span></button>
+            </div>
+          </div>
+          <div class="bg-white border border-outline-variant rounded-xl p-lg shadow-sm">
+            <div id="ai-output" class="prose prose-slate max-w-none text-on-surface font-body-md leading-relaxed">
+              <p class="text-on-surface-variant">Type a prompt or choose a quick action above to see AI output here.</p>
+            </div>
+            <div class="flex justify-end pt-md border-t border-outline-variant mt-md">
+              <button id="copy-note" class="flex items-center gap-2 bg-primary text-on-primary px-lg py-2 rounded-lg font-label-md hover:opacity-90 transition-all active:scale-[0.98]"><span class="material-symbols-outlined text-[20px]">content_copy</span> Copy to Note</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="w-full xl:w-80 xl:h-[calc(100vh-64px)] bg-surface-container-lowest border-t xl:border-t-0 xl:border-l border-outline-variant flex flex-col">
+      <div class="p-lg border-b border-outline-variant flex justify-between items-center">
+        <h3 class="font-label-md font-bold text-on-surface">Recent Activity</h3>
+        <span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary">history</span>
+      </div>
+      <div class="flex-grow overflow-y-auto p-md space-y-md">
+        <div class="p-md rounded-xl hover:bg-surface-container-low cursor-pointer transition-colors group"><div class="flex items-center gap-2 mb-2"><span class="material-symbols-outlined text-[16px] text-primary">summarize</span><span class="font-label-sm text-on-surface-variant">10:45 AM</span></div><p class="font-label-md text-on-surface group-hover:text-primary transition-colors line-clamp-2">Summarized the 'Market Research Phase 2' document...</p></div>
+        <div class="p-md rounded-xl hover:bg-surface-container-low cursor-pointer transition-colors group"><div class="flex items-center gap-2 mb-2"><span class="material-symbols-outlined text-[16px] text-primary">magic_button</span><span class="font-label-sm text-on-surface-variant">Yesterday</span></div><p class="font-label-md text-on-surface group-hover:text-primary transition-colors line-clamp-2">Polished the wording for the Annual Report draft.</p></div>
+        <div class="p-md rounded-xl hover:bg-surface-container-low cursor-pointer transition-colors group"><div class="flex items-center gap-2 mb-2"><span class="material-symbols-outlined text-[16px] text-primary">sell</span><span class="font-label-sm text-on-surface-variant">Yesterday</span></div><p class="font-label-md text-on-surface group-hover:text-primary transition-colors line-clamp-2">Extracted 12 keywords from 'Deep Learning Notes'.</p></div>
+      </div>
+      <div class="p-lg bg-surface border-t border-outline-variant">
+        <button class="w-full flex items-center justify-center gap-2 py-2 text-on-surface-variant font-label-md hover:bg-surface-container-high rounded-lg transition-colors"><span class="material-symbols-outlined text-sm">delete</span> Clear History</button>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/shell.js"></script>
+<script>
+  RawabiAuth.requireAuth();
+  const input = document.getElementById('ai-input');
+  const output = document.getElementById('ai-output');
+
+  // Local heuristic "AI" so the screen is functional without an external LLM.
+  function runAction(action) {
+    const text = input.value.trim();
+    if (!text) { output.innerHTML = '<p class="text-on-surface-variant">Enter some text first, then choose an action.</p>'; return; }
+    const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
+    let html = '';
+    if (action === 'Summarize') {
+      html = `<p class="font-bold mb-2">Summary</p><ul class="list-disc pl-5 flex flex-col gap-2">${sentences.slice(0,3).map(s=>`<li>${s}</li>`).join('')}</ul>`;
+    } else if (action === 'Generate Title') {
+      html = `<p class="font-bold mb-2">Suggested Titles</p><ul class="list-disc pl-5 flex flex-col gap-2"><li>${text.split(/\s+/).slice(0,6).join(' ')}</li><li>Notes on ${text.split(/\s+/).slice(0,3).join(' ')}</li></ul>`;
+    } else if (action === 'Generate Tags') {
+      const words = [...new Set(text.toLowerCase().match(/[a-z]{4,}/g) || [])].slice(0,6);
+      html = `<div class="flex flex-wrap gap-2">${words.map(w=>`<span class="bg-surface-container text-on-surface-variant px-2 py-1 rounded text-xs">#${w}</span>`).join('')}</div>`;
+    } else {
+      html = `<p class="font-bold mb-2">${action}</p><p>${text}</p>`;
+    }
+    output.innerHTML = html;
+  }
+  document.getElementById('ai-actions').addEventListener('click', (e) => {
+    const btn = e.target.closest('button'); if (btn) runAction(btn.dataset.a);
+  });
+  document.getElementById('copy-note').addEventListener('click', () => {
+    localStorage.setItem('rawabi_ai_draft', output.innerText);
+    RawabiShell.toast('Output ready — opening editor');
+    setTimeout(()=>location.href='create-note.html', 700);
+  });
+</script>
+</body>
+</html>

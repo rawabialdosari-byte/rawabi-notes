@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rawabi Notes — All Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="js/tailwind.config.js"></script>
+<link href="css/styles.css" rel="stylesheet"/>
+</head>
+<body class="overflow-x-hidden">
+<div id="app-shell" data-active="all-notes" data-title="All Notes"></div>
+
+<main class="app-main">
+  <div class="p-lg max-w-container-max mx-auto min-h-screen">
+    <section class="flex flex-col md:flex-row md:items-center justify-between mb-xl gap-md">
+      <div id="filters" class="flex flex-wrap items-center gap-sm">
+        <button data-filter="all" class="px-lg py-2 bg-primary text-on-primary rounded-full font-label-md text-label-md transition-all">All</button>
+        <button data-filter="pinned" class="px-lg py-2 bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container transition-all">Pinned</button>
+        <button data-filter="favorite" class="px-lg py-2 bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container transition-all">Favorites</button>
+      </div>
+      <div class="flex items-center gap-sm">
+        <span class="font-label-md text-label-md text-on-surface-variant">Sort by:</span>
+        <div class="relative">
+          <select id="sort" class="appearance-none bg-surface border border-outline-variant rounded-lg py-2 pl-4 pr-10 font-label-md text-label-md text-primary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer">
+            <option value="recent">Recent</option>
+            <option value="az">A-Z</option>
+            <option value="category">Category</option>
+          </select>
+          <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant">expand_more</span>
+        </div>
+      </div>
+    </section>
+
+    <div id="notes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg"></div>
+  </div>
+</main>
+
+<a href="create-note.html" class="fixed bottom-lg right-lg w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 z-50 group">
+  <span class="material-symbols-outlined text-[28px]">add</span>
+  <span class="absolute right-full mr-4 bg-inverse-surface text-inverse-on-surface px-3 py-1.5 rounded-lg text-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">New Note</span>
+</a>
+
+<!-- Delete confirm modal -->
+<div id="delete-modal" class="modal-backdrop">
+  <div class="modal-panel p-xl">
+    <div class="flex items-center gap-3 mb-md">
+      <div class="w-10 h-10 rounded-full bg-error-container flex items-center justify-center"><span class="material-symbols-outlined text-error">delete</span></div>
+      <h3 class="font-headline-md text-headline-md text-on-surface">Delete note?</h3>
+    </div>
+    <p class="font-body-sm text-body-sm text-on-surface-variant mb-xl">This action can't be undone. The note will be permanently removed from your workspace.</p>
+    <div class="flex gap-sm justify-end">
+      <button id="cancel-delete" class="px-lg py-2.5 bg-surface border border-outline-variant text-on-surface rounded-lg font-label-md text-label-md hover:bg-surface-container transition-colors">Cancel</button>
+      <button id="confirm-delete" class="px-lg py-2.5 bg-error text-on-error rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/shell.js"></script>
+<script>
+  RawabiAuth.requireAuth();
+  let allNotes = [], activeFilter = 'all', pendingDelete = null;
+  const grid = document.getElementById('notes-grid');
+  const modal = document.getElementById('delete-modal');
+
+  function render() {
+    let list = allNotes.slice();
+    if (activeFilter === 'pinned') list = list.filter(n => n.pinned);
+    if (activeFilter === 'favorite') list = list.filter(n => n.favorite);
+    const sort = document.getElementById('sort').value;
+    if (sort === 'az') list.sort((a,b) => a.title.localeCompare(b.title));
+    else if (sort === 'category') list.sort((a,b) => (a.category||'').localeCompare(b.category||''));
+    else list.sort((a,b) => (b.updatedAt||'').localeCompare(a.updatedAt||''));
+
+    grid.innerHTML = list.map(n => `
+      <article data-id="${n.id}" class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl flex flex-col gap-md note-card-hover relative overflow-hidden group ${n.pinned ? '' : ''}">
+        <div class="flex justify-between items-start">
+          <span class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full font-label-sm text-label-sm">${n.category || 'General'}</span>
+          <div class="flex items-center gap-xs">
+            <button class="pin-btn ${n.pinned ? 'text-primary' : 'text-on-surface-variant hover:text-primary'} transition-colors">
+              <span class="material-symbols-outlined text-[20px]" ${n.pinned ? "style=\"font-variation-settings:'FILL' 1;\"" : ''}>push_pin</span>
+            </button>
+            <button class="fav-btn ${n.favorite ? 'text-error' : 'text-on-surface-variant hover:text-error'} transition-colors">
+              <span class="material-symbols-outlined text-[20px]" ${n.favorite ? "style=\"font-variation-settings:'FILL' 1;\"" : ''}>favorite</span>
+            </button>
+            <button class="del-btn text-on-surface-variant hover:text-error transition-colors">
+              <span class="material-symbols-outlined text-[20px]">delete</span>
+            </button>
+          </div>
+        </div>
+        <a href="create-note.html?id=${n.id}" class="block">
+          <h3 class="font-headline-md text-headline-md font-bold mb-xs line-clamp-1">${n.title}</h3>
+          <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-3">${(n.content||'').replace(/\n/g,'<br>')}</p>
+        </a>
+        <div class="mt-auto flex items-center justify-between pt-md border-t border-outline-variant/30">
+          <span class="font-label-sm text-label-sm text-outline">${n.updatedAt || ''}</span>
+        </div>
+      </article>`).join('') + `
+      <a href="create-note.html" class="group border-2 border-dashed border-outline-variant rounded-xl p-lg flex flex-col items-center justify-center gap-sm hover:border-primary/40 hover:bg-surface-container transition-all cursor-pointer min-h-[200px]">
+        <div class="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center group-hover:bg-primary/10 transition-colors">
+          <span class="material-symbols-outlined text-outline-variant group-hover:text-primary transition-colors text-[32px]">add</span>
+        </div>
+        <span class="font-label-md text-label-md text-on-surface-variant group-hover:text-primary transition-colors">Create new note</span>
+      </a>`;
+
+    grid.querySelectorAll('article').forEach(card => {
+      const id = card.dataset.id;
+      card.querySelector('.pin-btn').addEventListener('click', async () => {
+        const n = allNotes.find(x => x.id == id); await RawabiApi.notes.update(id, { pinned: !n.pinned });
+        allNotes = await RawabiApi.notes.list(); render();
+      });
+      card.querySelector('.fav-btn').addEventListener('click', async () => {
+        const n = allNotes.find(x => x.id == id); await RawabiApi.notes.update(id, { favorite: !n.favorite });
+        allNotes = await RawabiApi.notes.list(); render();
+      });
+      card.querySelector('.del-btn').addEventListener('click', () => { pendingDelete = id; modal.classList.add('show'); });
+    });
+  }
+
+  document.getElementById('filters').addEventListener('click', (e) => {
+    const btn = e.target.closest('button'); if (!btn) return;
+    activeFilter = btn.dataset.filter;
+    document.querySelectorAll('#filters button').forEach(b => {
+      b.classList.remove('bg-primary','text-on-primary');
+      b.classList.add('bg-surface','text-on-surface-variant','border','border-outline-variant');
+    });
+    btn.classList.add('bg-primary','text-on-primary');
+    btn.classList.remove('bg-surface','text-on-surface-variant','border','border-outline-variant');
+    render();
+  });
+  document.getElementById('sort').addEventListener('change', render);
+  document.getElementById('cancel-delete').addEventListener('click', () => modal.classList.remove('show'));
+  document.getElementById('confirm-delete').addEventListener('click', async () => {
+    await RawabiApi.notes.remove(pendingDelete);
+    modal.classList.remove('show');
+    allNotes = await RawabiApi.notes.list(); render();
+    RawabiShell.toast('Note deleted');
+  });
+
+  (async () => { allNotes = await RawabiApi.notes.list(); render(); })();
+</script>
+</body>
+</html>

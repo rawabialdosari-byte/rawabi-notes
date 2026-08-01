@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rawabi Notes — Settings</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="js/tailwind.config.js"></script>
+<link href="css/styles.css" rel="stylesheet"/>
+<style>.glass-card{background:linear-gradient(135deg,rgba(247,216,255,.4),rgba(255,247,253,.6));border:1px solid #c3c7cc;}</style>
+</head>
+<body class="bg-surface text-on-surface">
+<div id="app-shell" data-active="settings" data-title="Settings"></div>
+
+<main class="app-main">
+  <div class="max-w-container-max mx-auto px-lg py-xl">
+    <div class="mb-xl">
+      <h2 class="font-headline-lg text-headline-lg text-primary tracking-tight">Settings</h2>
+      <p class="text-on-surface-variant font-body-md mt-1">Manage your preferences and workspace configuration.</p>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-xl">
+      <nav class="w-full lg:w-56 flex lg:flex-col gap-xs overflow-x-auto no-scrollbar">
+        <button class="tab-btn w-full flex items-center gap-3 px-4 py-3 bg-surface-container-highest text-primary font-semibold rounded-xl text-left transition-all whitespace-nowrap"><span class="material-symbols-outlined">palette</span><span class="font-label-md text-label-md">Appearance</span></button>
+        <button class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low rounded-xl text-left transition-all whitespace-nowrap"><span class="material-symbols-outlined">language</span><span class="font-label-md text-label-md">Language</span></button>
+        <button class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low rounded-xl text-left transition-all whitespace-nowrap"><span class="material-symbols-outlined">notifications_active</span><span class="font-label-md text-label-md">Notifications</span></button>
+        <button class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low rounded-xl text-left transition-all whitespace-nowrap"><span class="material-symbols-outlined">security</span><span class="font-label-md text-label-md">Privacy &amp; Safety</span></button>
+        <button class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low rounded-xl text-left transition-all whitespace-nowrap"><span class="material-symbols-outlined">database</span><span class="font-label-md text-label-md">Data &amp; Storage</span></button>
+      </nav>
+
+      <div class="flex-grow space-y-lg">
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+          <div class="p-lg border-b border-outline-variant"><h3 class="font-headline-md text-headline-md text-primary">Appearance</h3><p class="font-body-sm text-body-sm text-on-surface-variant">Customize how Rawabi Notes looks on your device.</p></div>
+          <div class="p-lg space-y-xl">
+            <div>
+              <label class="font-label-md text-label-md text-on-surface block mb-md">Theme Mode</label>
+              <div class="grid grid-cols-3 gap-md">
+                <button class="flex flex-col items-center gap-sm p-4 border-2 border-primary bg-surface-container-low rounded-xl transition-all"><div class="w-full h-20 bg-white rounded-lg border border-outline-variant flex items-center justify-center"><span class="material-symbols-outlined text-primary">light_mode</span></div><span class="font-label-sm text-label-sm font-semibold">Light</span></button>
+                <button class="flex flex-col items-center gap-sm p-4 border border-outline-variant bg-surface hover:border-outline rounded-xl transition-all"><div class="w-full h-20 bg-gray-900 rounded-lg border border-outline-variant flex items-center justify-center"><span class="material-symbols-outlined text-white">dark_mode</span></div><span class="font-label-sm text-label-sm text-on-surface-variant">Dark</span></button>
+                <button class="flex flex-col items-center gap-sm p-4 border border-outline-variant bg-surface hover:border-outline rounded-xl transition-all"><div class="w-full h-20 bg-gradient-to-r from-white to-gray-900 rounded-lg border border-outline-variant flex items-center justify-center"><span class="material-symbols-outlined text-on-surface-variant">devices</span></div><span class="font-label-sm text-label-sm text-on-surface-variant">System</span></button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <div><label class="font-label-md text-label-md text-on-surface block">Accent Color</label><p class="font-body-sm text-body-sm text-on-surface-variant">Choose a highlight color for the interface.</p></div>
+              <div class="flex gap-2">
+                <div class="w-6 h-6 rounded-full bg-[#6e517a] ring-2 ring-offset-2 ring-primary cursor-pointer"></div>
+                <div class="w-6 h-6 rounded-full bg-[#866b90] cursor-pointer"></div>
+                <div class="w-6 h-6 rounded-full bg-[#6c5376] cursor-pointer"></div>
+                <div class="w-6 h-6 rounded-full bg-[#dbbce5] cursor-pointer"></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-md border-t border-outline-variant">
+              <div><label class="font-label-md text-label-md text-on-surface block">Compact Interface</label><p class="font-body-sm text-body-sm text-on-surface-variant">Reduce padding to show more content at once.</p></div>
+              <button class="toggle relative inline-flex h-6 w-11 items-center rounded-full bg-surface-container-high transition-colors focus:outline-none"><span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1"></span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+          <div class="p-lg border-b border-outline-variant"><h3 class="font-headline-md text-headline-md text-primary">Language &amp; Region</h3></div>
+          <div class="p-lg"><div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+            <div><label class="font-label-md text-label-md text-on-surface block mb-2">Display Language</label><select class="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 font-body-sm text-body-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none"><option>English (US)</option><option>English (UK)</option><option>French</option><option>German</option><option>Spanish</option><option>Japanese</option></select></div>
+            <div><label class="font-label-md text-label-md text-on-surface block mb-2">Timezone</label><select class="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 font-body-sm text-body-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none"><option>(GMT-08:00) Pacific Time</option><option>(GMT+00:00) London</option><option>(GMT+01:00) Paris</option><option>(GMT+03:00) Riyadh</option><option>(GMT+09:00) Tokyo</option></select></div>
+          </div></div>
+        </section>
+
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+          <div class="p-lg border-b border-outline-variant"><h3 class="font-headline-md text-headline-md text-primary">Notifications</h3></div>
+          <div class="divide-y divide-outline-variant">
+            <div class="p-lg flex items-center justify-between"><div><label class="font-label-md text-label-md text-on-surface block">Email Updates</label><p class="font-body-sm text-body-sm text-on-surface-variant">Receive weekly summaries of your workspace activity.</p></div><button class="toggle relative inline-flex h-6 w-11 items-center rounded-full bg-primary transition-colors focus:outline-none"><span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6"></span></button></div>
+            <div class="p-lg flex items-center justify-between"><div><label class="font-label-md text-label-md text-on-surface block">AI Suggestions</label><p class="font-body-sm text-body-sm text-on-surface-variant">Get notified when AI synthesis is ready for your notes.</p></div><button class="toggle relative inline-flex h-6 w-11 items-center rounded-full bg-primary transition-colors focus:outline-none"><span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6"></span></button></div>
+            <div class="p-lg flex items-center justify-between"><div><label class="font-label-md text-label-md text-on-surface block">Security Alerts</label><p class="font-body-sm text-body-sm text-on-surface-variant">Critical notifications about account access and safety.</p></div><button class="toggle relative inline-flex h-6 w-11 items-center rounded-full bg-surface-container-high transition-colors focus:outline-none"><span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1"></span></button></div>
+          </div>
+        </section>
+
+        <section class="glass-card rounded-2xl p-xl overflow-hidden relative">
+          <div class="relative z-10 flex flex-col md:flex-row gap-lg items-center">
+            <div class="flex-grow">
+              <div class="inline-flex items-center gap-2 bg-primary-container/10 px-3 py-1 rounded-full mb-md"><span class="material-symbols-outlined text-[18px] text-primary">auto_awesome</span><span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">AI Integration</span></div>
+              <h3 class="font-headline-md text-headline-md text-primary mb-sm">Proactive Intelligence</h3>
+              <p class="font-body-sm text-body-sm text-on-surface-variant max-w-md">Let Rawabi AI scan your documents to suggest tags, summaries, and cross-references automatically as you type.</p>
+              <div class="mt-lg flex gap-md"><button class="bg-primary text-on-primary px-6 py-2 rounded-lg font-label-md text-label-md">Configure AI</button><button class="bg-white border border-outline-variant text-on-surface px-6 py-2 rounded-lg font-label-md text-label-md hover:bg-surface-container-low">Read Privacy Policy</button></div>
+            </div>
+            <div class="w-full md:w-48 h-48 rounded-xl bg-surface-container-highest flex items-center justify-center relative overflow-hidden"><span class="material-symbols-outlined text-primary text-[64px]">cognition</span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="mt-2xl pt-xl border-t border-outline-variant text-center"><p class="font-label-sm text-label-sm text-on-surface-variant">Rawabi Notes v2.4.1 — All changes are encrypted and synced in real-time.</p></footer>
+  </div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/shell.js"></script>
+<script>
+  RawabiAuth.requireAuth();
+  document.querySelectorAll('.toggle').forEach(btn => btn.addEventListener('click', () => {
+    btn.classList.toggle('bg-primary'); btn.classList.toggle('bg-surface-container-high');
+    const s = btn.querySelector('span'); s.classList.toggle('translate-x-6'); s.classList.toggle('translate-x-1');
+  }));
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(x => { x.classList.remove('bg-surface-container-highest','text-primary','font-semibold'); x.classList.add('text-on-surface-variant'); });
+    b.classList.add('bg-surface-container-highest','text-primary','font-semibold'); b.classList.remove('text-on-surface-variant');
+  }));
+</script>
+</body>
+</html>

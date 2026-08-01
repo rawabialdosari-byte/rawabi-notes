@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rawabi Notes — Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="js/tailwind.config.js"></script>
+<link href="css/styles.css" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-surface">
+<div id="app-shell" data-active="profile" data-title="Profile"></div>
+
+<main class="app-main">
+  <div class="max-w-container-max mx-auto px-lg py-xl space-y-lg">
+    <section class="mb-lg">
+      <h2 class="font-headline-lg text-headline-lg text-primary tracking-tight">Profile</h2>
+      <p class="text-on-surface-variant font-body-md mt-1">Manage your personal information and account.</p>
+    </section>
+
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+      <div class="p-lg md:p-xl border-b border-outline-variant bg-gradient-to-r from-surface-container-lowest to-surface-container-low">
+        <div class="flex flex-col md:flex-row items-center gap-lg">
+          <div class="relative group">
+            <div id="avatar" class="w-32 h-32 rounded-full border-4 border-white shadow-md overflow-hidden bg-primary text-on-primary flex items-center justify-center font-display text-display">U</div>
+            <button class="absolute bottom-1 right-1 bg-primary text-white p-2 rounded-full shadow-lg hover:scale-105 transition-transform active:scale-95"><span class="material-symbols-outlined text-[20px]">edit</span></button>
+          </div>
+          <div class="text-center md:text-left">
+            <h3 id="p-name" class="font-headline-md text-headline-md text-on-surface">User</h3>
+            <p class="font-body-md text-body-md text-on-surface-variant">Professional Workspace Member</p>
+            <div class="mt-md flex flex-wrap justify-center md:justify-start gap-sm">
+              <span class="bg-secondary-container text-on-secondary-container text-label-sm font-label-sm px-3 py-1 rounded-full">Pro Plan</span>
+              <span class="bg-surface-container text-on-surface-variant text-label-sm font-label-sm px-3 py-1 rounded-full">Member</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form id="profile-form" class="p-lg md:p-xl space-y-lg">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+          <div class="space-y-xs">
+            <label class="font-label-md text-label-md text-on-surface-variant ml-1">Full Name</label>
+            <input id="f-name" class="w-full bg-white border border-outline-variant rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all" type="text"/>
+          </div>
+          <div class="space-y-xs">
+            <label class="font-label-md text-label-md text-on-surface-variant ml-1">Email Address</label>
+            <input id="f-email" class="w-full bg-white border border-outline-variant rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all" type="email"/>
+          </div>
+          <div class="space-y-xs md:col-span-2">
+            <label class="font-label-md text-label-md text-on-surface-variant ml-1">Password</label>
+            <div class="relative">
+              <input id="f-pass" class="w-full bg-white border border-outline-variant rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all" type="password" value="••••••••••••"/>
+              <button type="button" id="toggle-pass" class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined">visibility</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-md pt-lg border-t border-outline-variant">
+          <button type="button" class="px-6 py-2.5 rounded-lg font-body-md text-on-surface-variant hover:bg-surface-container transition-colors">Cancel</button>
+          <button type="submit" class="px-8 py-2.5 bg-primary-container text-white rounded-lg font-medium shadow-sm hover:shadow-md transition-all active:scale-95">Save Changes</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="bg-white border border-outline-variant rounded-xl p-lg md:p-xl">
+      <h3 class="font-headline-md text-headline-md text-on-surface mb-md">Data &amp; Account</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+        <button id="export-btn" class="text-left p-md rounded-xl border border-outline-variant hover:bg-surface-container-low transition-colors">
+          <div class="flex items-start gap-md"><div class="p-2 bg-surface-container rounded-lg"><span class="material-symbols-outlined text-on-surface-variant">download</span></div>
+          <div><h4 class="font-label-md text-label-md font-bold text-on-surface">Export Workspace Data</h4><p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Download all your notes and categories in JSON format.</p></div></div>
+        </button>
+        <button id="delete-acc" class="text-left p-md rounded-xl border border-error/20 hover:bg-error/5 transition-colors">
+          <div class="flex items-start gap-md"><div class="p-2 bg-error/10 rounded-lg"><span class="material-symbols-outlined text-error">delete_forever</span></div>
+          <div><h4 class="font-label-md text-label-md font-bold text-error">Delete Account</h4><p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Permanently remove your account and all associated data.</p></div></div>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+      <div class="bg-white border border-outline-variant rounded-xl p-md flex flex-col justify-between"><span class="text-on-surface-variant font-label-sm text-label-sm">TOTAL NOTES</span><div class="flex items-baseline gap-2"><span id="s-notes" class="font-display text-display text-primary">0</span><span class="text-label-sm font-bold text-green-600">+12%</span></div></div>
+      <div class="bg-white border border-outline-variant rounded-xl p-md flex flex-col justify-between"><span class="text-on-surface-variant font-label-sm text-label-sm">CATEGORIES</span><div class="flex items-baseline gap-2"><span id="s-cats" class="font-display text-display text-primary">0</span></div></div>
+      <div class="bg-white border border-outline-variant rounded-xl p-md flex flex-col justify-between relative overflow-hidden"><span class="text-on-surface-variant font-label-sm text-label-sm z-10">PRODUCTIVITY SCORE</span><div class="flex items-baseline gap-2 z-10"><span class="font-display text-display text-primary">94</span><span class="text-on-surface-variant text-label-sm">High</span></div><div class="absolute -right-4 -bottom-4 opacity-10"><span class="material-symbols-outlined text-8xl">auto_awesome</span></div></div>
+    </div>
+  </div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/shell.js"></script>
+<script>
+  RawabiAuth.requireAuth();
+  const user = RawabiAuth.currentUser() || {};
+  const initial = (user.name || user.email || 'U').trim().charAt(0).toUpperCase();
+  document.getElementById('avatar').textContent = initial;
+  document.getElementById('p-name').textContent = user.name || (user.email||'').split('@')[0] || 'User';
+  document.getElementById('f-name').value = user.name || '';
+  document.getElementById('f-email').value = user.email || '';
+
+  const tp = document.getElementById('toggle-pass'), fp = document.getElementById('f-pass');
+  tp.addEventListener('click', () => {
+    const isPw = fp.type === 'password'; fp.type = isPw ? 'text' : 'password';
+    tp.querySelector('.material-symbols-outlined').textContent = isPw ? 'visibility_off' : 'visibility';
+  });
+
+  document.getElementById('profile-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const updated = { ...user, name: document.getElementById('f-name').value.trim(), email: document.getElementById('f-email').value.trim() };
+    localStorage.setItem(RawabiAuth.USER_KEY, JSON.stringify(updated));
+    document.getElementById('p-name').textContent = updated.name || updated.email;
+    RawabiShell.toast('Profile updated');
+  });
+
+  document.getElementById('export-btn').addEventListener('click', async () => {
+    const data = { notes: await RawabiApi.notes.list(), categories: await RawabiApi.categories.list() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rawabi-notes-export.json'; a.click();
+  });
+  document.getElementById('delete-acc').addEventListener('click', () => {
+    if (confirm('Permanently delete your account and all data?')) { RawabiAuth.logout(); location.href = 'login.html'; }
+  });
+
+  (async () => {
+    const [notes, cats] = await Promise.all([RawabiApi.notes.list(), RawabiApi.categories.list()]);
+    document.getElementById('s-notes').textContent = notes.length;
+    document.getElementById('s-cats').textContent = cats.length;
+  })();
+</script>
+</body>
+</html>
