@@ -21,17 +21,18 @@ A modern and elegant note-taking platform that helps users create, organize, and
 | Profile | Settings |
 |---------|----------|
 | ![](screenshots/profile.png) | ![](screenshots/settings.png) | 
-## ✨ Features
 
-- Dashboard
-- Rich Text Note Editor
-- Categories
-- Search Notes
-- Favorites
-- Pinned Notes
-- AI Writing Assistant
-- Responsive Design
-- User Authentication
+## ✨ Key Features
+
+- 📝 Create, edit, and manage notes
+- 📂 Organize notes with categories
+- 🔍 Search and filter notes instantly
+- 📌 Pin and favorite important notes
+- 🤖 AI-powered writing assistant
+- 📊 Productivity dashboard with insights
+- 👤 Secure user authentication
+- 📱 Fully responsive interface
+- ⚡ Backend-ready architecture for future Spring Boot integration
 
 ---
 
