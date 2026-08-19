@@ -14,9 +14,9 @@ A modern and elegant note-taking platform that helps users create, organize, and
 |-----------|-----------|
 | ![](screenshots/dashboard.png) | ![](screenshots/all-notes.png) |
 
-| AI Assistant | Categories |
-|--------------|------------|
-| ![](screenshots/ai-assistant.png) | ![](screenshots/categories.png) |
+| Categories |
+|------------|
+| ![](screenshots/categories.png) |
 
 | Profile | Settings |
 |---------|----------|
