@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="js/tailwind.config.js"></script>
+<script src="js/theme.js"></script>
 <link href="css/styles.css" rel="stylesheet"/>
 <style>.search-highlight{background:#f7d8ff;color:#291036;border-radius:3px;padding:0 2px;}</style>
 </head>
@@ -23,7 +24,7 @@
           <p id="search-count" class="font-body-md text-body-md text-on-surface-variant">Showing results found in your workspace</p>
         </div>
         <div class="flex items-center gap-sm">
-          <button class="flex items-center gap-1 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg font-label-md text-label-md transition-colors"><span class="material-symbols-outlined text-[20px]">sort</span> Relevance</button>
+          <button id="sort-toggle" class="flex items-center gap-1 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg font-label-md text-label-md transition-colors" title="Toggle sort order"><span class="material-symbols-outlined text-[20px]">sort</span> <span id="sort-label">Relevance</span></button>
         </div>
       </div>
     </div>
@@ -42,10 +43,24 @@
     return esc(text).replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','ig'), '<span class="search-highlight">$1</span>');
   };
 
-  (async () => {
-    document.getElementById('search-title').textContent = q ? `Search Results for "${q}"` : 'Search Results';
-    const results = await RawabiApi.notes.search(q);
-    document.getElementById('search-count').textContent = `Showing ${results.length} result${results.length===1?'':'s'} found in your workspace`;
+  let results = [], sortMode = 'relevance';
+
+  // Relevance = title matches first, then more occurrences; Newest = by updatedAt.
+  function score(n) {
+    if (!q) return 0;
+    const ql = q.toLowerCase();
+    const inTitle = (n.title || '').toLowerCase().includes(ql) ? 100 : 0;
+    const body = (n.content || '').toLowerCase();
+    let hits = 0, i = body.indexOf(ql);
+    while (i !== -1) { hits++; i = body.indexOf(ql, i + ql.length); }
+    return inTitle + hits;
+  }
+  function sortResults() {
+    if (sortMode === 'newest') results.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    else results.sort((a, b) => score(b) - score(a) || (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  }
+
+  function renderResults() {
     const wrap = document.getElementById('results');
     if (!results.length) {
       wrap.innerHTML = `<div class="text-center py-3xl text-on-surface-variant"><span class="material-symbols-outlined text-[48px] mb-md block">search_off</span>No notes matched your search.</div>`;
@@ -67,6 +82,20 @@
           <div class="flex items-center gap-xs text-outline group-hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]">open_in_new</span><span class="font-label-sm text-label-sm">Open Note</span></div>
         </div>
       </a>`).join('');
+  }
+
+  document.getElementById('sort-toggle').addEventListener('click', () => {
+    sortMode = sortMode === 'relevance' ? 'newest' : 'relevance';
+    document.getElementById('sort-label').textContent = sortMode === 'relevance' ? 'Relevance' : 'Newest';
+    sortResults(); renderResults();
+  });
+
+  (async () => {
+    document.getElementById('search-title').textContent = q ? `Search Results for "${q}"` : 'Search Results';
+    results = await RawabiApi.notes.search(q);
+    document.getElementById('search-count').textContent = `Showing ${results.length} result${results.length===1?'':'s'} found in your workspace`;
+    sortResults();
+    renderResults();
   })();
 </script>
 </body>

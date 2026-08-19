@@ -7,74 +7,38 @@
  *   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
  *   <script src="js/tailwind.config.js"></script>
  *
- * Colours are kept as hex here (not CSS variables) so opacity modifiers such as
- * `bg-primary/10` and `border-outline-variant/30` resolve correctly.
- * Everything is placed under `extend` so Tailwind's own utilities
- * (bg-white, text-green-600, rounded-2xl, …) remain available.
+ * Colours are defined as `rgb(var(--tw-token) / <alpha-value>)` so that BOTH
+ * solid utilities (`bg-primary`) AND opacity modifiers (`bg-primary/10`,
+ * `border-outline-variant/30`) keep resolving correctly — while every token is
+ * now driven by a CSS variable, which is what makes light/dark theming and
+ * accent switching possible from one place (see css/styles.css :root and
+ * html[data-theme="dark"]). Everything stays under `extend` so Tailwind's own
+ * utilities (bg-white, text-green-600, rounded-2xl, …) remain available.
  * ========================================================================== */
-tailwind.config = {
+(function () {
+  // Helper: token name -> "rgb(var(--tw-name) / <alpha-value>)".
+  var v = function (name) { return 'rgb(var(--tw-' + name + ') / <alpha-value>)'; };
+  var TOKENS = [
+    'surface', 'surface-dim', 'surface-bright',
+    'surface-container-lowest', 'surface-container-low', 'surface-container',
+    'surface-container-high', 'surface-container-highest', 'surface-variant',
+    'on-surface', 'on-surface-variant', 'inverse-surface', 'inverse-on-surface',
+    'outline', 'outline-variant', 'surface-tint', 'background', 'on-background',
+    'primary', 'on-primary', 'primary-container', 'on-primary-container', 'inverse-primary',
+    'secondary', 'on-secondary', 'secondary-container', 'on-secondary-container',
+    'tertiary', 'on-tertiary', 'tertiary-container', 'on-tertiary-container',
+    'error', 'on-error', 'error-container', 'on-error-container',
+    'primary-fixed', 'primary-fixed-dim', 'on-primary-fixed', 'on-primary-fixed-variant',
+    'secondary-fixed', 'secondary-fixed-dim', 'on-secondary-fixed', 'on-secondary-fixed-variant',
+    'tertiary-fixed', 'tertiary-fixed-dim', 'on-tertiary-fixed', 'on-tertiary-fixed-variant',
+  ];
+  var colors = {};
+  TOKENS.forEach(function (t) { colors[t] = v(t); });
+
+  tailwind.config = {
   theme: {
     extend: {
-      colors: {
-        // Surfaces & neutrals
-        surface: '#fff7fd',
-        'surface-dim': '#e0d7e0',
-        'surface-bright': '#fff7fd',
-        'surface-container-lowest': '#ffffff',
-        'surface-container-low': '#faf1fa',
-        'surface-container': '#f4ebf4',
-        'surface-container-high': '#efe5ee',
-        'surface-container-highest': '#e9e0e8',
-        'surface-variant': '#e9e0e8',
-        'on-surface': '#1e1a20',
-        'on-surface-variant': '#4b444d',
-        'inverse-surface': '#342f35',
-        'inverse-on-surface': '#f7eef7',
-        outline: '#7d747d',
-        'outline-variant': '#cec3cd',
-        'surface-tint': '#71547d',
-        background: '#fff7fd',
-        'on-background': '#1e1a20',
-
-        // Primary (muted amethyst)
-        primary: '#6e517a',
-        'on-primary': '#ffffff',
-        'primary-container': '#886994',
-        'on-primary-container': '#fffbff',
-        'inverse-primary': '#debaea',
-
-        // Secondary (cool purple-grey)
-        secondary: '#5e5e61',
-        'on-secondary': '#ffffff',
-        'secondary-container': '#e1dfe2',
-        'on-secondary-container': '#626265',
-
-        // Tertiary
-        tertiary: '#6c5376',
-        'on-tertiary': '#ffffff',
-        'tertiary-container': '#866b90',
-        'on-tertiary-container': '#fffbff',
-
-        // Error
-        error: '#ba1a1a',
-        'on-error': '#ffffff',
-        'error-container': '#ffdad6',
-        'on-error-container': '#93000a',
-
-        // Fixed accent tones
-        'primary-fixed': '#f7d8ff',
-        'primary-fixed-dim': '#debaea',
-        'on-primary-fixed': '#291036',
-        'on-primary-fixed-variant': '#583c64',
-        'secondary-fixed': '#e4e2e5',
-        'secondary-fixed-dim': '#c7c6c9',
-        'on-secondary-fixed': '#1b1b1e',
-        'on-secondary-fixed-variant': '#464749',
-        'tertiary-fixed': '#f7d9ff',
-        'tertiary-fixed-dim': '#dbbce5',
-        'on-tertiary-fixed': '#281332',
-        'on-tertiary-fixed-variant': '#563e60',
-      },
+      colors: colors,
 
       // Geist for chrome/structure, Inter for long-form content.
       fontFamily: {
@@ -131,4 +95,5 @@ tailwind.config = {
       },
     },
   },
-};
+  };
+})();

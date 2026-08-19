@@ -43,64 +43,31 @@
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   };
 
-  /* ---------------------- first-run demo workspace ---------------------- */
-  function seed() {
-    if (read(KEY.seeded, false)) return;
+  /* ------------- per-user, empty-by-default workspace store ------------- */
+  // Notes and categories are scoped to the signed-in account. A brand-new
+  // account therefore starts with a completely empty workspace, and the notes
+  // it creates are saved under its own keys — never shared with other accounts.
+  const notesKey = (id) => 'rawabi_notes__' + id;
+  const catsKey  = (id) => 'rawabi_cats__'  + id;
+  const currentUserId = () => { const u = read(KEY.user, null); return u && u.id != null ? String(u.id) : null; };
 
-    const cats = [
-      { id: uid(), name: 'Work',     description: 'Projects, meetings and deliverables.' },
-      { id: uid(), name: 'Research', description: 'Findings, papers and deep dives.' },
-      { id: uid(), name: 'Personal', description: 'Ideas, journaling and planning.' },
-      { id: uid(), name: 'Projects', description: 'Active builds and product specs.' },
-    ];
+  const userNotes    = () => { const id = currentUserId(); return id ? read(notesKey(id), []) : []; };
+  const setUserNotes = (arr) => { const id = currentUserId(); if (id) write(notesKey(id), arr); };
+  const userCats     = () => { const id = currentUserId(); return id ? read(catsKey(id), []) : []; };
+  const setUserCats  = (arr) => { const id = currentUserId(); if (id) write(catsKey(id), arr); };
 
-    const notes = [
-      {
-        id: uid(), title: 'Q3 Product Roadmap', category: 'Work', pinned: true, favorite: false,
-        tags: ['roadmap', 'planning'],
-        content: 'Priorities for the quarter: ship the collaborative editor, finish the search revamp, and open the mobile beta.\nMilestones are reviewed weekly with each squad lead. Main risk is the hiring timeline for the platform team.',
-        createdAt: '2026-07-30 09:14', updatedAt: '2026-07-30 09:14',
-      },
-      {
-        id: uid(), title: 'Vector Databases — Research Notes', category: 'Research', pinned: false, favorite: true,
-        tags: ['ai', 'database'],
-        content: 'Comparing pgvector, Qdrant and Weaviate for semantic search. pgvector keeps the stack simple; Qdrant wins on filtered-query throughput.\nNext step: benchmark recall@10 on a one-million-embedding sample.',
-        createdAt: '2026-07-29 16:40', updatedAt: '2026-07-29 16:40',
-      },
-      {
-        id: uid(), title: 'Client Onboarding Checklist', category: 'Work', pinned: false, favorite: false,
-        tags: ['process'],
-        content: 'Kickoff call and goals. Provision the workspace and roles. Import existing docs. Schedule the week-two review.\nKeep the first response under 24 hours.',
-        createdAt: '2026-07-28 11:05', updatedAt: '2026-07-28 11:05',
-      },
-      {
-        id: uid(), title: 'Design System Guidelines', category: 'Projects', pinned: true, favorite: false,
-        tags: ['design', 'tokens'],
-        content: 'Muted-amethyst primary, Geist for chrome, Inter for body. Cards use a 1px outline instead of heavy shadows.\nSpacing follows an 8pt rhythm and the editor canvas caps at 800px for readable line lengths.',
-        createdAt: '2026-07-27 14:22', updatedAt: '2026-07-27 14:22',
-      },
-      {
-        id: uid(), title: 'Weekly Team Sync', category: 'Work', pinned: false, favorite: false,
-        tags: ['meeting'],
-        content: 'Wins: search latency down 30%. Blockers: the staging database migration. Decisions: adopt trunk-based deploys on Fridays.\nAction items are assigned in the tracker.',
-        createdAt: '2026-07-26 10:00', updatedAt: '2026-07-26 10:00',
-      },
-      {
-        id: uid(), title: 'Reading List & Ideas', category: 'Personal', pinned: false, favorite: true,
-        tags: ['personal', 'ideas'],
-        content: 'Books: Thinking in Systems, The Pragmatic Programmer. Idea: a spaced-repetition layer over saved notes.\nWeekend experiment — turn highlights into flashcards automatically.',
-        createdAt: '2026-07-25 20:15', updatedAt: '2026-07-25 20:15',
-      },
-    ];
-
-    if (!read(KEY.users, []).length) {
-      write(KEY.users, [{ id: uid(), name: 'Demo User', email: 'demo@rawabi.app', password: 'demo1234' }]);
-    }
-    write(KEY.cats, cats);
-    write(KEY.notes, notes);
-    write(KEY.seeded, true);
-  }
-  seed();
+  /* ------------------------ one-time clean slate ------------------------ */
+  // Any browser that used the earlier shared/demo data is reset once: no demo
+  // account, no seeded notes, no seeded categories. New accounts start fresh.
+  (function reset() {
+    if (read('rawabi_init_v3', false)) return;
+    ['rawabi_notes', 'rawabi_categories', 'rawabi_seeded_v1', 'rawabi_users', 'rawabi_user']
+      .forEach((k) => localStorage.removeItem(k));
+    Object.keys(localStorage)
+      .filter((k) => k.indexOf('rawabi_notes__') === 0 || k.indexOf('rawabi_cats__') === 0)
+      .forEach((k) => localStorage.removeItem(k));
+    write('rawabi_init_v3', true);
+  })();
 
   /* ------------------------------- auth --------------------------------- */
   const RawabiAuth = {
@@ -154,10 +121,10 @@
       },
     },
     notes: {
-      async list() { return read(KEY.notes, []).slice(); },
-      async get(id) { return read(KEY.notes, []).find(n => String(n.id) === String(id)) || null; },
+      async list() { return userNotes().slice(); },
+      async get(id) { return userNotes().find(n => String(n.id) === String(id)) || null; },
       async create(p) {
-        const notes = read(KEY.notes, []);
+        const notes = userNotes();
         const n = {
           id: uid(),
           title: p.title || 'Untitled',
@@ -168,46 +135,48 @@
           createdAt: stamp(), updatedAt: stamp(),
         };
         notes.unshift(n);
-        write(KEY.notes, notes);
+        setUserNotes(notes);
         return n;
       },
       async update(id, patch) {
-        const notes = read(KEY.notes, []);
+        const notes = userNotes();
         const i = notes.findIndex(n => String(n.id) === String(id));
         if (i < 0) throw new Error('Note not found.');
         notes[i] = { ...notes[i], ...patch, updatedAt: stamp() };
-        write(KEY.notes, notes);
+        setUserNotes(notes);
         return notes[i];
       },
       async remove(id) {
-        write(KEY.notes, read(KEY.notes, []).filter(n => String(n.id) !== String(id)));
+        setUserNotes(userNotes().filter(n => String(n.id) !== String(id)));
       },
       async search(q) {
         q = String(q || '').trim().toLowerCase();
-        const all = read(KEY.notes, []);
+        const all = userNotes();
         if (!q) return all.slice();
         return all.filter(n =>
           (n.title || '').toLowerCase().includes(q) ||
           (n.content || '').toLowerCase().includes(q) ||
           (n.category || '').toLowerCase().includes(q));
       },
+      async saveAll(arr) { setUserNotes(Array.isArray(arr) ? arr : []); return userNotes().slice(); },
     },
     categories: {
       async list() {
-        const cats = read(KEY.cats, []);
-        const notes = read(KEY.notes, []);
+        const cats = userCats();
+        const notes = userNotes();
         return cats.map(c => ({ ...c, count: notes.filter(n => n.category === c.name).length }));
       },
       async create({ name, description }) {
-        const cats = read(KEY.cats, []);
+        const cats = userCats();
         const c = { id: uid(), name, description: description || '' };
         cats.push(c);
-        write(KEY.cats, cats);
+        setUserCats(cats);
         return c;
       },
       async remove(id) {
-        write(KEY.cats, read(KEY.cats, []).filter(c => String(c.id) !== String(id)));
+        setUserCats(userCats().filter(c => String(c.id) !== String(id)));
       },
+      async saveAll(arr) { setUserCats(Array.isArray(arr) ? arr : []); return userCats().slice(); },
     },
   };
 
@@ -224,11 +193,13 @@
       update: (id, b) => rest('/notes/' + id, { method: 'PATCH', body: b }),
       remove: (id) => rest('/notes/' + id, { method: 'DELETE' }),
       search: (q) => rest('/notes/search?q=' + encodeURIComponent(q || '')),
+      saveAll: (b) => rest('/notes/bulk', { method: 'PUT', body: b }),
     },
     categories: {
       list: () => rest('/categories'),
       create: (b) => rest('/categories', { method: 'POST', body: b }),
       remove: (id) => rest('/categories/' + id, { method: 'DELETE' }),
+      saveAll: (b) => rest('/categories/bulk', { method: 'PUT', body: b }),
     },
   };
 

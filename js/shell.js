@@ -42,6 +42,10 @@
   const initial = ((user.name || user.email || 'U').trim()[0] || 'U').toUpperCase();
   const displayName = user.name || (user.email ? user.email.split('@')[0] : 'Guest');
   const email = user.email || '';
+  // If the user set a profile photo, render it inside the avatar chips.
+  const avatarStyle = user.avatar
+    ? ' style="background-image:url(' + user.avatar + ');background-size:cover;background-position:center;color:transparent;"'
+    : '';
 
   const nav = [
     { key: 'dashboard',    href: 'dashboard.html',    icon: 'dashboard',    label: 'Dashboard' },
@@ -77,7 +81,7 @@
       '<nav class="rw-nav">' + navItems + '</nav>' +
       '<div class="rw-sidebar-foot">' +
         '<div class="rw-userchip">' +
-          '<div class="rw-avatar">' + esc(initial) + '</div>' +
+          '<div class="rw-avatar"' + avatarStyle + '>' + esc(initial) + '</div>' +
           '<div class="rw-usermeta">' +
             '<span class="rw-username font-label-md">' + esc(displayName) + '</span>' +
             '<span class="rw-useremail font-label-sm">' + esc(email || 'Not signed in') + '</span>' +
@@ -96,7 +100,7 @@
       '<div class="rw-topbar-actions">' +
         '<a href="create-note.html" class="rw-iconbtn" title="New note" aria-label="New note"><span class="material-symbols-outlined">edit_square</span></a>' +
         '<div class="rw-menu">' +
-          '<button id="rw-userbtn" class="rw-avatar rw-avatar-sm" aria-haspopup="true" aria-label="Account menu">' + esc(initial) + '</button>' +
+          '<button id="rw-userbtn" class="rw-avatar rw-avatar-sm" aria-haspopup="true" aria-label="Account menu"' + avatarStyle + '>' + esc(initial) + '</button>' +
           '<div id="rw-usermenu" class="rw-dropdown">' +
             '<div class="rw-dropdown-head">' +
               '<span class="rw-username font-label-md">' + esc(displayName) + '</span>' +

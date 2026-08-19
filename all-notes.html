@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="js/tailwind.config.js"></script>
+<script src="js/theme.js"></script>
 <link href="css/styles.css" rel="stylesheet"/>
 </head>
 <body class="overflow-x-hidden">
@@ -15,6 +16,7 @@
 
 <main class="app-main">
   <div class="p-lg max-w-container-max mx-auto min-h-screen">
+    <div id="cat-banner" class="hidden mb-lg"></div>
     <section class="flex flex-col md:flex-row md:items-center justify-between mb-xl gap-md">
       <div id="filters" class="flex flex-wrap items-center gap-sm">
         <button data-filter="all" class="px-lg py-2 bg-primary text-on-primary rounded-full font-label-md text-label-md transition-all">All</button>
@@ -63,11 +65,32 @@
 <script>
   RawabiAuth.requireAuth();
   let allNotes = [], activeFilter = 'all', pendingDelete = null;
+  let categoryFilter = new URLSearchParams(location.search).get('category') || '';
   const grid = document.getElementById('notes-grid');
   const modal = document.getElementById('delete-modal');
 
+  function renderBanner() {
+    const b = document.getElementById('cat-banner');
+    if (!categoryFilter) { b.classList.add('hidden'); return; }
+    b.classList.remove('hidden');
+    b.innerHTML = `<div class="flex items-center gap-sm flex-wrap">
+      <span class="font-body-md text-on-surface-variant">Notes in</span>
+      <span class="inline-flex items-center gap-2 px-3 py-1 bg-primary-container text-on-primary rounded-full font-label-md text-label-md">
+        <span class="material-symbols-outlined text-[16px]">folder</span>${categoryFilter}
+      </span>
+      <button id="clear-cat" class="inline-flex items-center gap-1 text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md">
+        <span class="material-symbols-outlined text-[18px]">close</span>Clear filter
+      </button></div>`;
+    b.querySelector('#clear-cat').addEventListener('click', () => {
+      categoryFilter = '';
+      history.replaceState(null, '', 'all-notes.html');
+      renderBanner(); render();
+    });
+  }
+
   function render() {
     let list = allNotes.slice();
+    if (categoryFilter) list = list.filter(n => (n.category || '') === categoryFilter);
     if (activeFilter === 'pinned') list = list.filter(n => n.pinned);
     if (activeFilter === 'favorite') list = list.filter(n => n.favorite);
     const sort = document.getElementById('sort').value;
@@ -140,7 +163,7 @@
     RawabiShell.toast('Note deleted');
   });
 
-  (async () => { allNotes = await RawabiApi.notes.list(); render(); })();
+  (async () => { allNotes = await RawabiApi.notes.list(); renderBanner(); render(); })();
 </script>
 </body>
 </html>

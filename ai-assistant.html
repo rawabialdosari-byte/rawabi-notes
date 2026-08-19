@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="js/tailwind.config.js"></script>
+<script src="js/theme.js"></script>
 <link href="css/styles.css" rel="stylesheet"/>
 <style>
   .ai-gradient-border{position:relative;border-radius:16px;background:linear-gradient(135deg,#debaea,#f7d8ff,#fff7fd);}
@@ -41,8 +42,8 @@
           <div class="flex justify-between items-center">
             <h3 class="font-label-md text-on-surface-variant uppercase tracking-wider">Latest Output</h3>
             <div class="flex gap-2">
-              <button class="p-1.5 rounded-full hover:bg-surface-container-low text-on-surface-variant"><span class="material-symbols-outlined text-md">thumb_up</span></button>
-              <button class="p-1.5 rounded-full hover:bg-surface-container-low text-on-surface-variant"><span class="material-symbols-outlined text-md">thumb_down</span></button>
+              <button id="thumb-up" aria-label="Good response" class="p-1.5 rounded-full hover:bg-surface-container-low text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined text-md">thumb_up</span></button>
+              <button id="thumb-down" aria-label="Bad response" class="p-1.5 rounded-full hover:bg-surface-container-low text-on-surface-variant hover:text-error transition-colors"><span class="material-symbols-outlined text-md">thumb_down</span></button>
             </div>
           </div>
           <div class="bg-white border border-outline-variant rounded-xl p-lg shadow-sm">
@@ -62,13 +63,9 @@
         <h3 class="font-label-md font-bold text-on-surface">Recent Activity</h3>
         <span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary">history</span>
       </div>
-      <div class="flex-grow overflow-y-auto p-md space-y-md">
-        <div class="p-md rounded-xl hover:bg-surface-container-low cursor-pointer transition-colors group"><div class="flex items-center gap-2 mb-2"><span class="material-symbols-outlined text-[16px] text-primary">summarize</span><span class="font-label-sm text-on-surface-variant">10:45 AM</span></div><p class="font-label-md text-on-surface group-hover:text-primary transition-colors line-clamp-2">Summarized the 'Market Research Phase 2' document...</p></div>
-        <div class="p-md rounded-xl hover:bg-surface-container-low cursor-pointer transition-colors group"><div class="flex items-center gap-2 mb-2"><span class="material-symbols-outlined text-[16px] text-primary">magic_button</span><span class="font-label-sm text-on-surface-variant">Yesterday</span></div><p class="font-label-md text-on-surface group-hover:text-primary transition-colors line-clamp-2">Polished the wording for the Annual Report draft.</p></div>
-        <div class="p-md rounded-xl hover:bg-surface-container-low cursor-pointer transition-colors group"><div class="flex items-center gap-2 mb-2"><span class="material-symbols-outlined text-[16px] text-primary">sell</span><span class="font-label-sm text-on-surface-variant">Yesterday</span></div><p class="font-label-md text-on-surface group-hover:text-primary transition-colors line-clamp-2">Extracted 12 keywords from 'Deep Learning Notes'.</p></div>
-      </div>
+      <div id="ai-history" class="flex-grow overflow-y-auto p-md space-y-md"></div>
       <div class="p-lg bg-surface border-t border-outline-variant">
-        <button class="w-full flex items-center justify-center gap-2 py-2 text-on-surface-variant font-label-md hover:bg-surface-container-high rounded-lg transition-colors"><span class="material-symbols-outlined text-sm">delete</span> Clear History</button>
+        <button id="clear-history" class="w-full flex items-center justify-center gap-2 py-2 text-on-surface-variant font-label-md hover:bg-surface-container-high rounded-lg transition-colors"><span class="material-symbols-outlined text-sm">delete</span> Clear History</button>
       </div>
     </aside>
   </div>
@@ -80,33 +77,85 @@
   RawabiAuth.requireAuth();
   const input = document.getElementById('ai-input');
   const output = document.getElementById('ai-output');
+  const historyEl = document.getElementById('ai-history');
+  const HKEY = 'rawabi_ai_history';
+  const ICONS = { 'Summarize':'summarize', 'Rewrite':'edit_note', 'Improve Writing':'magic_button', 'Generate Title':'title', 'Generate Tags':'sell' };
+
+  // Prefill from the editor's "AI Refine" hand-off.
+  const seeded = localStorage.getItem('rawabi_ai_input');
+  if (seeded) { input.value = seeded; localStorage.removeItem('rawabi_ai_input'); }
+
+  const readHistory = () => { try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch (_) { return []; } };
+  const writeHistory = (h) => localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 20)));
+
+  function timeLabel(ts) {
+    const d = new Date(ts), now = new Date();
+    const sameDay = d.toDateString() === now.toDateString();
+    if (sameDay) return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const yst = new Date(now); yst.setDate(now.getDate() - 1);
+    if (d.toDateString() === yst.toDateString()) return 'Yesterday';
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  }
+
+  function renderHistory() {
+    const h = readHistory();
+    if (!h.length) {
+      historyEl.innerHTML = '<div class="text-center text-on-surface-variant py-xl px-md"><span class="material-symbols-outlined text-[32px] mb-2 block opacity-60">history</span><p class="font-body-sm text-body-sm">Your AI actions will appear here.</p></div>';
+      return;
+    }
+    historyEl.innerHTML = h.map((e, i) => `
+      <button data-i="${i}" class="hist-item w-full text-left p-md rounded-xl hover:bg-surface-container-low cursor-pointer transition-colors group">
+        <div class="flex items-center gap-2 mb-2"><span class="material-symbols-outlined text-[16px] text-primary">${ICONS[e.action] || 'auto_awesome'}</span><span class="font-label-sm text-on-surface-variant">${timeLabel(e.ts)}</span></div>
+        <p class="font-label-md text-on-surface group-hover:text-primary transition-colors line-clamp-2">${e.action}: ${e.preview}</p>
+      </button>`).join('');
+    historyEl.querySelectorAll('.hist-item').forEach(b => b.addEventListener('click', () => {
+      const e = readHistory()[b.dataset.i];
+      if (e) { output.innerHTML = e.html; input.value = e.source; }
+    }));
+  }
 
   // Local heuristic "AI" so the screen is functional without an external LLM.
+  function computeOutput(action, text) {
+    const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
+    if (action === 'Summarize')
+      return `<p class="font-bold mb-2">Summary</p><ul class="list-disc pl-5 flex flex-col gap-2">${sentences.slice(0,3).map(s=>`<li>${s}</li>`).join('')}</ul>`;
+    if (action === 'Generate Title')
+      return `<p class="font-bold mb-2">Suggested Titles</p><ul class="list-disc pl-5 flex flex-col gap-2"><li>${text.split(/\s+/).slice(0,6).join(' ')}</li><li>Notes on ${text.split(/\s+/).slice(0,3).join(' ')}</li></ul>`;
+    if (action === 'Generate Tags') {
+      const words = [...new Set(text.toLowerCase().match(/[a-z]{4,}/g) || [])].slice(0,6);
+      return `<div class="flex flex-wrap gap-2">${words.map(w=>`<span class="bg-surface-container text-on-surface-variant px-2 py-1 rounded text-xs">#${w}</span>`).join('')}</div>`;
+    }
+    return `<p class="font-bold mb-2">${action}</p><p>${text}</p>`;
+  }
+
   function runAction(action) {
     const text = input.value.trim();
     if (!text) { output.innerHTML = '<p class="text-on-surface-variant">Enter some text first, then choose an action.</p>'; return; }
-    const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
-    let html = '';
-    if (action === 'Summarize') {
-      html = `<p class="font-bold mb-2">Summary</p><ul class="list-disc pl-5 flex flex-col gap-2">${sentences.slice(0,3).map(s=>`<li>${s}</li>`).join('')}</ul>`;
-    } else if (action === 'Generate Title') {
-      html = `<p class="font-bold mb-2">Suggested Titles</p><ul class="list-disc pl-5 flex flex-col gap-2"><li>${text.split(/\s+/).slice(0,6).join(' ')}</li><li>Notes on ${text.split(/\s+/).slice(0,3).join(' ')}</li></ul>`;
-    } else if (action === 'Generate Tags') {
-      const words = [...new Set(text.toLowerCase().match(/[a-z]{4,}/g) || [])].slice(0,6);
-      html = `<div class="flex flex-wrap gap-2">${words.map(w=>`<span class="bg-surface-container text-on-surface-variant px-2 py-1 rounded text-xs">#${w}</span>`).join('')}</div>`;
-    } else {
-      html = `<p class="font-bold mb-2">${action}</p><p>${text}</p>`;
-    }
+    const html = computeOutput(action, text);
     output.innerHTML = html;
+    const h = readHistory();
+    h.unshift({ ts: Date.now(), action, source: text, html, preview: text.slice(0, 60) + (text.length > 60 ? '…' : '') });
+    writeHistory(h);
+    renderHistory();
   }
+
   document.getElementById('ai-actions').addEventListener('click', (e) => {
     const btn = e.target.closest('button'); if (btn) runAction(btn.dataset.a);
   });
   document.getElementById('copy-note').addEventListener('click', () => {
-    localStorage.setItem('rawabi_ai_draft', output.innerText);
+    const text = output.innerText.trim();
+    if (!text || text.startsWith('Type a prompt')) { RawabiShell.toast('Run an action first', 'error'); return; }
+    localStorage.setItem('rawabi_ai_draft', text);
     RawabiShell.toast('Output ready — opening editor');
     setTimeout(()=>location.href='create-note.html', 700);
   });
+  document.getElementById('clear-history').addEventListener('click', () => {
+    localStorage.removeItem(HKEY); renderHistory(); RawabiShell.toast('History cleared');
+  });
+  document.getElementById('thumb-up').addEventListener('click', () => RawabiShell.toast('Thanks for the feedback'));
+  document.getElementById('thumb-down').addEventListener('click', () => RawabiShell.toast('Thanks — we\'ll keep tuning'));
+
+  renderHistory();
 </script>
 </body>
 </html>

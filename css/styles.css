@@ -7,11 +7,22 @@
  * drawer. Kept intentionally lean — the design system does the heavy lifting.
  * ========================================================================== */
 
-/* Design tokens exposed as CSS variables for the custom rules below. */
+/* ---------------------------------------------------------------------------
+ * Design tokens as CSS variables.
+ *
+ * Two parallel sets, both themeable:
+ *   --tw-*   RGB triplets consumed by Tailwind utilities (see tailwind.config.js).
+ *   --* hex  full colours consumed by the custom rules in this file (shell, etc).
+ *
+ * Light values live in :root; html[data-theme="dark"] overrides them. This is
+ * the single source of truth behind the Settings → Appearance controls.
+ * ------------------------------------------------------------------------- */
 :root {
+  /* Shell / custom-CSS colours (hex) */
   --primary: #6e517a;
   --primary-container: #886994;
   --on-primary: #ffffff;
+  --nav-accent: #6e517a;            /* sidebar active + brand accent */
   --surface: #fff7fd;
   --surface-lowest: #ffffff;
   --surface-low: #faf1fa;
@@ -32,7 +43,154 @@
 
   --sidebar-w: 280px;
   --topbar-h: 64px;
+
+  /* Tailwind token triplets (light) */
+  --tw-surface: 255 247 253;
+  --tw-surface-dim: 224 215 224;
+  --tw-surface-bright: 255 247 253;
+  --tw-surface-container-lowest: 255 255 255;
+  --tw-surface-container-low: 250 241 250;
+  --tw-surface-container: 244 235 244;
+  --tw-surface-container-high: 239 229 238;
+  --tw-surface-container-highest: 233 224 232;
+  --tw-surface-variant: 233 224 232;
+  --tw-on-surface: 30 26 32;
+  --tw-on-surface-variant: 75 68 77;
+  --tw-inverse-surface: 52 47 53;
+  --tw-inverse-on-surface: 247 238 247;
+  --tw-outline: 125 116 125;
+  --tw-outline-variant: 206 195 205;
+  --tw-surface-tint: 113 84 125;
+  --tw-background: 255 247 253;
+  --tw-on-background: 30 26 32;
+  --tw-primary: 110 81 122;
+  --tw-on-primary: 255 255 255;
+  --tw-primary-container: 136 105 148;
+  --tw-on-primary-container: 255 251 255;
+  --tw-inverse-primary: 222 186 234;
+  --tw-secondary: 94 94 97;
+  --tw-on-secondary: 255 255 255;
+  --tw-secondary-container: 225 223 226;
+  --tw-on-secondary-container: 98 98 101;
+  --tw-tertiary: 108 83 118;
+  --tw-on-tertiary: 255 255 255;
+  --tw-tertiary-container: 134 107 144;
+  --tw-on-tertiary-container: 255 251 255;
+  --tw-error: 186 26 26;
+  --tw-on-error: 255 255 255;
+  --tw-error-container: 255 218 214;
+  --tw-on-error-container: 147 0 10;
+  --tw-primary-fixed: 247 216 255;
+  --tw-primary-fixed-dim: 222 186 234;
+  --tw-on-primary-fixed: 41 16 54;
+  --tw-on-primary-fixed-variant: 88 60 100;
+  --tw-secondary-fixed: 228 226 229;
+  --tw-secondary-fixed-dim: 199 198 201;
+  --tw-on-secondary-fixed: 27 27 30;
+  --tw-on-secondary-fixed-variant: 70 71 73;
+  --tw-tertiary-fixed: 247 217 255;
+  --tw-tertiary-fixed-dim: 219 188 229;
+  --tw-on-tertiary-fixed: 40 19 50;
+  --tw-on-tertiary-fixed-variant: 86 62 96;
 }
+
+/* ---------------------------------------------------------------------------
+ * Dark theme — a tasteful, accessible amethyst dark scheme.
+ * Overrides both variable sets. Fixed accent tones (primary-fixed, …) stay
+ * constant by design, matching Material's "fixed" role behaviour.
+ * ------------------------------------------------------------------------- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Shell / custom-CSS colours (hex). Filled primary stays mid-amethyst so the
+     hard-coded white text on the sidebar's New Note / brand / avatar stays legible;
+     --nav-accent goes light for text/icon accents on dark surfaces. */
+  --primary: #886994;
+  --primary-container: #6a4f76;
+  --on-primary: #ffffff;
+  --nav-accent: #debaea;
+  --surface: #14111a;
+  --surface-lowest: #0e0b13;
+  --surface-low: #1c1822;
+  --surface-container: #201c26;
+  --surface-high: #2b2731;
+  --surface-highest: #36313c;
+  --on-surface: #e8e0e8;
+  --on-surface-variant: #cfc3ce;
+  --outline: #988e98;
+  --outline-variant: #4b444d;
+  --inverse-surface: #e8e0e8;
+  --inverse-on-surface: #322e36;
+  --primary-fixed: #f7d8ff;
+  --error: #ffb4ab;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .40), 0 1px 3px rgba(0, 0, 0, .30);
+  --shadow-md: 0 8px 28px rgba(0, 0, 0, .55);
+
+  /* Tailwind token triplets (dark) */
+  --tw-surface: 20 17 26;
+  --tw-surface-dim: 20 17 26;
+  --tw-surface-bright: 59 54 64;
+  --tw-surface-container-lowest: 14 11 19;
+  --tw-surface-container-low: 28 24 34;
+  --tw-surface-container: 32 28 38;
+  --tw-surface-container-high: 43 39 49;
+  --tw-surface-container-highest: 54 49 60;
+  --tw-surface-variant: 75 68 77;
+  --tw-on-surface: 232 224 232;
+  --tw-on-surface-variant: 207 195 206;
+  --tw-inverse-surface: 232 224 232;
+  --tw-inverse-on-surface: 50 46 54;
+  --tw-outline: 152 142 152;
+  --tw-outline-variant: 75 68 77;
+  --tw-surface-tint: 222 186 234;
+  --tw-background: 20 17 26;
+  --tw-on-background: 232 224 232;
+  --tw-primary: 222 186 234;
+  --tw-on-primary: 63 42 75;
+  --tw-primary-container: 136 105 148;
+  --tw-on-primary-container: 247 216 255;
+  --tw-inverse-primary: 110 81 122;
+  --tw-secondary: 203 195 206;
+  --tw-on-secondary: 50 47 53;
+  --tw-secondary-container: 74 70 78;
+  --tw-on-secondary-container: 228 226 229;
+  --tw-tertiary: 223 188 232;
+  --tw-on-tertiary: 63 40 67;
+  --tw-tertiary-container: 106 79 118;
+  --tw-on-tertiary-container: 247 217 255;
+  --tw-error: 255 180 171;
+  --tw-on-error: 105 0 5;
+  --tw-error-container: 147 0 10;
+  --tw-on-error-container: 255 218 214;
+  /* Fixed tones remain constant */
+}
+
+/* Literal white surfaces (bg-white / bg-white/80) must recede in dark mode. */
+html[data-theme="dark"] .bg-white { background-color: #1c1822 !important; }
+html[data-theme="dark"] .bg-white\/80 { background-color: rgba(28, 24, 34, .8) !important; }
+/* Growth badges read on-theme in dark. */
+html[data-theme="dark"] .bg-green-50 { background-color: rgba(74, 222, 128, .14) !important; }
+html[data-theme="dark"] .text-green-600 { color: #6ee7a0 !important; }
+
+/* ---------------------------------------------------------------------------
+ * Accent colour — recolours the primary family (light theme). Selected in
+ * Settings → Appearance; the swatch order there matches these names.
+ * ------------------------------------------------------------------------- */
+html[data-accent="plum"]   { --primary: #886994; --primary-container: #6e517a; --nav-accent: #6e517a; --tw-primary: 136 105 148; --tw-primary-container: 110 81 122; }
+html[data-accent="violet"] { --primary: #6c5376; --primary-container: #866b90; --nav-accent: #6c5376; --tw-primary: 108 83 118; --tw-primary-container: 134 107 144; }
+html[data-accent="soft"]   { --primary: #8a6d97; --primary-container: #a184ad; --nav-accent: #7d5a8a; --tw-primary: 138 109 151; --tw-primary-container: 161 132 173; }
+
+/* ---------------------------------------------------------------------------
+ * Compact density — trims the airier paddings for higher information density.
+ * Conservative, so nothing collapses; toggled in Settings → Appearance.
+ * ------------------------------------------------------------------------- */
+html[data-density="compact"] .p-xl { padding: 26px !important; }
+html[data-density="compact"] .py-xl { padding-top: 26px !important; padding-bottom: 26px !important; }
+html[data-density="compact"] .p-lg { padding: 18px !important; }
+html[data-density="compact"] .gap-lg { gap: 18px !important; }
+html[data-density="compact"] .gap-xl { gap: 26px !important; }
+html[data-density="compact"] .mb-xl { margin-bottom: 26px !important; }
 
 /* ---------------------------------------------------------------------------
  * Material Symbols base rule.
@@ -112,7 +270,7 @@ body {
 .rw-sidebar.open { transform: none; box-shadow: 0 12px 40px rgba(0, 0, 0, .18); }
 @media (min-width: 1024px) { .rw-sidebar { transform: none; } }
 
-.rw-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 14px; color: var(--primary); }
+.rw-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 14px; color: var(--nav-accent); }
 .rw-brand-mark {
   background: var(--primary); color: #fff; border-radius: 12px;
   width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
@@ -136,10 +294,10 @@ body {
 }
 .rw-nav-item .material-symbols-outlined { font-size: 22px; }
 .rw-nav-item:hover { background: var(--surface-container); color: var(--on-surface); }
-.rw-nav-item.active { background: var(--surface-high); color: var(--primary); font-weight: 600; }
+.rw-nav-item.active { background: var(--surface-high); color: var(--nav-accent); font-weight: 600; }
 .rw-nav-item.active::before {
   content: ""; position: absolute; left: 4px; top: 50%; transform: translateY(-50%);
-  width: 3px; height: 20px; border-radius: 9999px; background: var(--primary);
+  width: 3px; height: 20px; border-radius: 9999px; background: var(--nav-accent);
 }
 
 .rw-sidebar-foot { border-top: 1px solid var(--outline-variant); padding-top: 12px; margin-top: 4px; }

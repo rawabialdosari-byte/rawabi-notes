@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="js/tailwind.config.js"></script>
+<script src="js/theme.js"></script>
 <link href="css/styles.css" rel="stylesheet"/>
 </head>
 <body class="bg-surface text-on-surface">
@@ -26,7 +27,7 @@
       <h2 class="font-headline-lg text-headline-lg text-on-surface mb-sm">No notes yet</h2>
       <p class="font-body-lg text-body-lg text-on-surface-variant mb-xl px-4">Start your first professional note with AI. Organize your research, synthesize ideas, and create high-output documentation in seconds.</p>
       <a href="create-note.html" class="bg-[#886994] text-white font-body-md px-lg py-3 rounded-lg shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center gap-3"><span class="material-symbols-outlined">add_circle</span> Create Note</a>
-      <div class="mt-xl flex items-center gap-2 text-on-surface-variant"><span class="font-label-sm text-label-sm">New to Rawabi?</span><button class="text-primary font-label-sm font-semibold hover:underline decoration-primary/30">View templates</button></div>
+      <div class="mt-xl flex items-center gap-2 text-on-surface-variant"><span class="font-label-sm text-label-sm">New to Rawabi?</span><button id="view-templates" class="text-primary font-label-sm font-semibold hover:underline decoration-primary/30">View templates</button></div>
       <div class="mt-3xl w-full opacity-30 grid grid-cols-3 gap-md">
         <div class="h-2 w-full bg-outline-variant rounded-full"></div><div class="h-2 w-2/3 bg-outline-variant rounded-full"></div><div class="h-2 w-full bg-outline-variant rounded-full"></div>
         <div class="h-2 w-1/2 bg-outline-variant rounded-full"></div><div class="h-2 w-full bg-outline-variant rounded-full"></div><div class="h-2 w-3/4 bg-outline-variant rounded-full"></div>
@@ -35,8 +36,50 @@
   </div>
 </main>
 
+<!-- Template picker -->
+<div id="tpl-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-md" role="dialog" aria-modal="true" aria-labelledby="tpl-title">
+  <div id="tpl-backdrop" class="absolute inset-0 bg-black/40"></div>
+  <div class="relative bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-lg w-full max-w-md p-lg">
+    <div class="flex items-center justify-between mb-md">
+      <h3 id="tpl-title" class="font-headline-md text-headline-md text-primary">Start from a template</h3>
+      <button id="tpl-close" aria-label="Close" class="text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div id="tpl-list" class="space-y-sm"></div>
+  </div>
+</div>
+
 <script src="js/api.js"></script>
 <script src="js/shell.js"></script>
-<script>RawabiAuth.requireAuth();</script>
+<script>
+  RawabiAuth.requireAuth();
+
+  const TEMPLATES = [
+    { icon: 'groups', name: 'Meeting Notes', body: 'Meeting: \nDate: ' + new Date().toLocaleDateString() + '\nAttendees: \n\nAgenda\n- \n\nDiscussion\n- \n\nAction items\n- [ ] ' },
+    { icon: 'rocket_launch', name: 'Project Brief', body: 'Project: \nOwner: \n\nProblem\n\nGoals\n- \n\nScope\n- \n\nMilestones\n- ' },
+    { icon: 'edit_calendar', name: 'Daily Journal', body: new Date().toLocaleDateString() + '\n\nThree things to focus on\n1. \n2. \n3. \n\nNotes\n' },
+  ];
+
+  const modal = document.getElementById('tpl-modal');
+  const listEl = document.getElementById('tpl-list');
+  const openModal = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); };
+  const closeModal = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+
+  listEl.innerHTML = TEMPLATES.map((t, i) => `
+    <button data-i="${i}" class="tpl-item w-full flex items-center gap-md p-md rounded-xl border border-outline-variant hover:bg-surface-container-low transition-colors text-left">
+      <span class="p-2 bg-primary-container/10 rounded-lg"><span class="material-symbols-outlined text-primary">${t.icon}</span></span>
+      <span class="font-label-md text-label-md font-semibold text-on-surface">${t.name}</span>
+      <span class="material-symbols-outlined text-on-surface-variant ml-auto">arrow_forward</span>
+    </button>`).join('');
+
+  listEl.querySelectorAll('.tpl-item').forEach(b => b.addEventListener('click', () => {
+    localStorage.setItem('rawabi_ai_draft', TEMPLATES[b.dataset.i].body);
+    location.href = 'create-note.html';
+  }));
+
+  document.getElementById('view-templates').addEventListener('click', openModal);
+  document.getElementById('tpl-close').addEventListener('click', closeModal);
+  document.getElementById('tpl-backdrop').addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+</script>
 </body>
 </html>

@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="js/tailwind.config.js"></script>
+<script src="js/theme.js"></script>
 <link href="css/styles.css" rel="stylesheet"/>
 <style>.editor-content:empty:before{content:attr(placeholder);color:#73787c;font-style:italic;}</style>
 </head>
@@ -15,7 +16,7 @@
 <div id="app-shell" data-active="all-notes" data-title="Editor"></div>
 
 <main class="app-main">
-  <div class="flex justify-center">
+  <div class="flex justify-center xl:pr-80">
     <div class="max-w-[800px] w-full px-xl py-2xl">
       <div class="flex items-center justify-between mb-lg">
         <a href="all-notes.html" class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md">
@@ -58,9 +59,9 @@
         <div class="w-[1px] h-6 bg-outline-variant mx-1"></div>
         <button data-cmd="formatBlock" data-val="pre" class="fmt p-2 hover:bg-surface-container rounded-lg transition-colors text-on-surface-variant" title="Code Block"><span class="material-symbols-outlined">code</span></button>
         <div class="flex-grow"></div>
-        <a href="ai-assistant.html" class="px-3 py-1.5 flex items-center gap-2 bg-tertiary-fixed text-on-tertiary-fixed rounded-lg font-medium text-label-md hover:bg-tertiary-fixed-dim transition-colors" title="AI Writing Assistant">
+        <button type="button" id="ai-refine" class="px-3 py-1.5 flex items-center gap-2 bg-tertiary-fixed text-on-tertiary-fixed rounded-lg font-medium text-label-md hover:bg-tertiary-fixed-dim transition-colors" title="Send this note to the AI Assistant">
           <span class="material-symbols-outlined text-[18px]">auto_fix_high</span> AI Refine
-        </a>
+        </button>
       </div>
 
       <div id="editor" class="editor-content min-h-[500px] font-body-lg text-body-lg text-on-surface leading-relaxed py-md focus:outline-none" contenteditable="true" placeholder="Start typing your thoughts..."></div>
@@ -115,10 +116,13 @@
       cats.map(c => `<option ${selected===c.name?'selected':''}>${c.name}</option>`).join('');
   }
 
+  const parseTags = (s) => (s || '').split(',').map(t => t.trim()).filter(Boolean);
+
   async function save() {
     const payload = {
       title: titleEl.value.trim() || 'Untitled',
       category: catEl.value,
+      tags: parseTags(tagsEl.value),
       content: editor.innerText.trim()
     };
     const btn = document.getElementById('save-btn');
@@ -133,13 +137,35 @@
   }
   document.getElementById('save-btn').addEventListener('click', save);
 
+  document.getElementById('ai-refine').addEventListener('click', () => {
+    const text = editor.innerText.trim();
+    if (!text) { RawabiShell.toast('Write something first, then refine with AI', 'error'); return; }
+    localStorage.setItem('rawabi_ai_input', text);
+    location.href = 'ai-assistant.html';
+  });
+
   (async () => {
     if (noteId) {
       const n = await RawabiApi.notes.get(noteId);
-      if (n) { titleEl.value = n.title; editor.innerText = n.content || ''; await loadCategories(n.category); document.getElementById('ls').textContent = n.updatedAt || 'Never'; }
-      else await loadCategories();
-    } else await loadCategories();
+      if (n) {
+        titleEl.value = n.title;
+        tagsEl.value = (n.tags || []).join(', ');
+        editor.innerText = n.content || '';
+        await loadCategories(n.category);
+        document.getElementById('ls').textContent = n.updatedAt || 'Never';
+      } else await loadCategories();
+    } else {
+      await loadCategories();
+      // Hand-off from the AI Assistant's "Copy to Note" action.
+      const draft = localStorage.getItem('rawabi_ai_draft');
+      if (draft) {
+        editor.innerText = draft;
+        localStorage.removeItem('rawabi_ai_draft');
+        RawabiShell.toast('AI output added to your note');
+      }
+    }
     updateStats();
+    editor.focus();
   })();
 </script>
 </body>

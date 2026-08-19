@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rawabi Notes — Terms &amp; Privacy</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="js/tailwind.config.js"></script>
+<script src="js/theme.js"></script>
+<link href="css/styles.css" rel="stylesheet"/>
+<style>
+  .legal-body h3{font-weight:600;color:var(--on-surface);margin-top:1.5rem;margin-bottom:.5rem;}
+  .legal-body p{color:var(--on-surface-variant);line-height:1.65;margin-bottom:.75rem;}
+  .legal-body ul{list-style:disc;padding-left:1.25rem;color:var(--on-surface-variant);line-height:1.65;margin-bottom:.75rem;}
+  .legal-body li{margin-bottom:.35rem;}
+</style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen">
+<header class="sticky top-0 z-20 bg-surface/85 backdrop-blur border-b border-outline-variant">
+  <div class="max-w-3xl mx-auto px-lg h-16 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2 text-primary">
+      <span class="w-9 h-9 bg-primary rounded-lg flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-xl">description</span></span>
+      <span class="font-headline-md text-headline-md tracking-tight">Rawabi Notes</span>
+    </a>
+    <a href="login.html" class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors inline-flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Back to app</a>
+  </div>
+</header>
+
+<main class="max-w-3xl mx-auto px-lg py-2xl">
+  <div class="mb-xl">
+    <h1 class="font-display text-display text-primary tracking-tight">Terms &amp; Privacy</h1>
+    <p class="font-body-md text-on-surface-variant mt-2">Last updated August 2026. This is a demo workspace; the summary below reflects how the app actually behaves.</p>
+  </div>
+
+  <nav class="flex gap-md mb-2xl border-b border-outline-variant">
+    <a href="#terms" class="pb-3 -mb-px border-b-2 border-primary text-primary font-label-md text-label-md">Terms of Service</a>
+    <a href="#privacy" class="pb-3 -mb-px border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors">Privacy Policy</a>
+  </nav>
+
+  <section id="terms" class="legal-body mb-2xl scroll-mt-24">
+    <h2 class="font-headline-lg text-headline-lg text-on-surface mb-md">Terms of Service</h2>
+    <p>Welcome to Rawabi Notes. By creating an account and using this workspace, you agree to the terms outlined below. These terms exist to keep the service predictable and fair for everyone.</p>
+    <h3>Your account</h3>
+    <p>You are responsible for the credentials you use to sign in and for the activity that happens under your account. Keep your password private, and let us know if you believe your account has been accessed by someone else.</p>
+    <h3>Acceptable use</h3>
+    <ul>
+      <li>Use the workspace for lawful purposes and respect the rights of others.</li>
+      <li>Do not attempt to disrupt, reverse-engineer, or overload the service.</li>
+      <li>You retain full ownership of the notes and content you create.</li>
+    </ul>
+    <h3>Availability</h3>
+    <p>This is a demonstration product provided on an "as is" basis, without warranties of any kind. Features may change, and the workspace stores your data locally in your browser rather than on a remote server.</p>
+    <h3>Termination</h3>
+    <p>You may stop using Rawabi Notes at any time. Because your data lives in your browser, clearing your browser storage or using the "Clear all notes" control in Settings removes it permanently.</p>
+  </section>
+
+  <section id="privacy" class="legal-body scroll-mt-24">
+    <h2 class="font-headline-lg text-headline-lg text-on-surface mb-md">Privacy Policy</h2>
+    <p>We designed Rawabi Notes to keep your information close to you. This policy explains what is stored and where.</p>
+    <h3>What we store</h3>
+    <ul>
+      <li>Your account name and email, so the workspace can greet and identify you.</li>
+      <li>The notes, categories, and tags you create.</li>
+      <li>Your appearance and notification preferences.</li>
+    </ul>
+    <h3>Where it lives</h3>
+    <p>In this demo, everything is saved in your browser's local storage on this device. It is not transmitted to an external server, and it is not shared with third parties. Clearing your browser data or signing out on a shared computer is enough to remove your session.</p>
+    <h3>Your controls</h3>
+    <ul>
+      <li><span class="text-on-surface font-medium">Export</span> — download a JSON copy of your notes at any time from Settings &rsaquo; Data &amp; Storage.</li>
+      <li><span class="text-on-surface font-medium">Import</span> — restore a previous export onto any device.</li>
+      <li><span class="text-on-surface font-medium">Delete</span> — permanently clear all notes and categories from Settings.</li>
+    </ul>
+    <h3>Contact</h3>
+    <p>Questions about these terms or your data can be raised through the workspace's support channels. Because this is a demo, no personal data leaves your browser.</p>
+  </section>
+
+  <footer class="mt-2xl pt-xl border-t border-outline-variant text-center">
+    <p class="font-label-sm text-label-sm text-on-surface-variant">Rawabi Notes — a demonstration workspace.</p>
+  </footer>
+</main>
+
+<script>
+  // Highlight the in-page nav tab that matches the current hash.
+  const links = document.querySelectorAll('nav a[href^="#"]');
+  function sync() {
+    const hash = location.hash || '#terms';
+    links.forEach(a => {
+      const on = a.getAttribute('href') === hash;
+      a.classList.toggle('border-primary', on);
+      a.classList.toggle('text-primary', on);
+      a.classList.toggle('border-transparent', !on);
+      a.classList.toggle('text-on-surface-variant', !on);
+    });
+  }
+  window.addEventListener('hashchange', sync);
+  sync();
+</script>
+</body>
+</html>
