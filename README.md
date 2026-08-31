@@ -4,7 +4,7 @@ A modern and elegant note-taking platform that helps users create, organize, and
 
 
 
-## 🌐 Live Demo
+##  Live Demo
 
 🔗 https://rawabi-notes.netlify.app/
 ---
@@ -22,17 +22,17 @@ A modern and elegant note-taking platform that helps users create, organize, and
 |---------|----------|
 | ![](screenshots/profile.png) | ![](screenshots/settings.png) | 
 
-## ✨ Key Features
+##  Key Features
 
-- 📝 Create, edit, and manage notes
-- 📂 Organize notes with categories
-- 🔍 Search and filter notes instantly
-- 📌 Pin and favorite important notes
-- 🤖 AI-powered writing assistant
-- 📊 Productivity dashboard with insights
-- 👤 Secure user authentication
-- 📱 Fully responsive interface
-- ⚡ Backend-ready architecture for future Spring Boot integration
+-  Create, edit, and manage notes
+-  Organize notes with categories
+-  Search and filter notes instantly
+-  Pin and favorite important notes
+-  AI-powered writing assistant
+-  Productivity dashboard with insights
+-  Secure user authentication
+-  Fully responsive interface
+-  Backend-ready architecture for future Spring Boot integration
 
 ---
 
@@ -48,7 +48,7 @@ A modern and elegant note-taking platform that helps users create, organize, and
 
 ---
 
-## 📌 Project Overview
+##  Project Overview
 
 Rawabi Notes is designed as a modern productivity workspace that enables users to create, organize, and manage notes through an intuitive interface. The current version focuses on a fully interactive frontend powered by localStorage while maintaining a backend-ready architecture for future integration with Spring Boot and MySQL.
 
