@@ -1,4 +1,4 @@
-# 📝 Rawabi Notes
+#  Rawabi Notes
 
 A modern and elegant note-taking platform that helps users create, organize, and manage notes through a clean, responsive, and intuitive workspace.
 
