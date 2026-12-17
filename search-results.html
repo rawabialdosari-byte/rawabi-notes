@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html data-i18n-title="search.search" class="light" lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -9,6 +9,11 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="js/tailwind.config.js"></script>
 <script src="js/theme.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/brand.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600&family=Alexandria:wght@300..700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <link href="css/styles.css" rel="stylesheet"/>
 <style>.search-highlight{background:#f7d8ff;color:#291036;border-radius:3px;padding:0 2px;}</style>
 </head>
@@ -16,15 +21,15 @@
 <div id="app-shell" data-active="all-notes" data-title="Search"></div>
 
 <main class="app-main">
-  <div class="max-w-[1000px] mx-auto px-lg py-xl">
+  <div class="max-w-[1000px] mx-auto px-md md:px-lg py-xl">
     <div class="flex flex-col gap-lg mb-xl">
-      <div class="flex items-end justify-between">
+      <div class="flex items-end justify-between flex-wrap gap-md">
         <div>
-          <h2 id="search-title" class="font-headline-lg text-headline-lg text-primary mb-xs">Search Results</h2>
-          <p id="search-count" class="font-body-md text-body-md text-on-surface-variant">Showing results found in your workspace</p>
+          <h2 id="search-title" data-i18n-skip class="font-headline-lg text-headline-lg text-primary mb-xs break-words">Search Results</h2>
+          <p id="search-count" data-i18n-skip class="font-body-md text-body-md text-on-surface-variant">Showing results found in your workspace</p>
         </div>
-        <div class="flex items-center gap-sm">
-          <button id="sort-toggle" class="flex items-center gap-1 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg font-label-md text-label-md transition-colors" title="Toggle sort order"><span class="material-symbols-outlined text-[20px]">sort</span> <span id="sort-label">Relevance</span></button>
+        <div class="flex items-center gap-sm flex-wrap">
+          <button data-i18n-attr="title:search.toggle_sort_order" id="sort-toggle" class="flex items-center gap-1 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg font-label-md text-label-md transition-colors" title="Toggle sort order"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">sort</span> <span id="sort-label" data-i18n-skip aria-live="polite">Relevance</span></button>
         </div>
       </div>
     </div>
@@ -35,14 +40,24 @@
 <script src="js/api.js"></script>
 <script src="js/shell.js"></script>
 <script>
-  RawabiAuth.requireAuth();
   const q = new URLSearchParams(location.search).get('q') || '';
-  const esc = (s) => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // Find matches in the raw text, then escape each piece — highlighting the
+  // escaped HTML would cut entities apart (searching "quot" showed "&quot;").
   const highlight = (text) => {
+    text = String(text == null ? '' : text);
     if (!q) return esc(text);
-    return esc(text).replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','ig'), '<span class="search-highlight">$1</span>');
+    const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+    let out = '', last = 0, m;
+    while ((m = re.exec(text))) {
+      out += esc(text.slice(last, m.index)) + '<span class="search-highlight">' + esc(m[0]) + '</span>';
+      last = m.index + m[0].length;
+      if (!m[0].length) re.lastIndex++;
+    }
+    return out + esc(text.slice(last));
   };
 
+  const I = RawabiI18n, t = I.t;
   let results = [], sortMode = 'relevance';
 
   // Relevance = title matches first, then more occurrences; Newest = by updatedAt.
@@ -53,7 +68,8 @@
     const body = (n.content || '').toLowerCase();
     let hits = 0, i = body.indexOf(ql);
     while (i !== -1) { hits++; i = body.indexOf(ql, i + ql.length); }
-    return inTitle + hits;
+    const inTags = (n.tags || []).some(t => String(t).toLowerCase().includes(ql)) ? 50 : 0;
+    return inTitle + inTags + hits;
   }
   function sortResults() {
     if (sortMode === 'newest') results.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
@@ -62,38 +78,51 @@
 
   function renderResults() {
     const wrap = document.getElementById('results');
+    document.getElementById('sort-toggle').classList.toggle('hidden', results.length < 2);
+    if (!q) {
+      wrap.innerHTML = `<div class="text-center py-3xl text-on-surface-variant"><span class="material-symbols-outlined text-[48px] mb-md block" aria-hidden="true">search</span>${esc(t('search.empty_query'))}</div>`;
+      return;
+    }
     if (!results.length) {
-      wrap.innerHTML = `<div class="text-center py-3xl text-on-surface-variant"><span class="material-symbols-outlined text-[48px] mb-md block">search_off</span>No notes matched your search.</div>`;
+      wrap.innerHTML = `<div class="text-center py-3xl text-on-surface-variant"><span class="material-symbols-outlined text-[48px] mb-md block" aria-hidden="true">search_off</span><p>${esc(t('search.no_results'))}</p><a href="all-notes.html" class="inline-block mt-md text-primary font-label-md text-label-md hover:underline">${esc(t('notes.all_notes'))}</a></div>`;
       return;
     }
     wrap.innerHTML = results.map(n => `
-      <a href="create-note.html?id=${n.id}" class="block bg-surface-container-lowest border border-outline-variant p-lg rounded-xl hover:shadow-[0px_4px_12px_rgba(0,0,0,0.05)] transition-all cursor-pointer group">
-        <div class="flex justify-between items-start mb-sm">
-          <div class="flex items-center gap-md">
-            <span class="material-symbols-outlined text-primary">article</span>
-            <h3 class="font-headline-md text-body-lg font-semibold text-on-surface group-hover:text-primary transition-colors">${highlight(n.title)}</h3>
+      <a href="create-note.html?id=${encodeURIComponent(n.id)}" class="block bg-surface-container-lowest border border-outline-variant p-lg rounded-xl hover:shadow-[0px_4px_12px_rgba(0,0,0,0.05)] transition-all cursor-pointer group">
+        <div class="flex justify-between items-start gap-sm flex-wrap mb-sm">
+          <div class="flex items-center gap-md min-w-0">
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">article</span>
+            <h3 dir="auto" class="font-headline-md text-body-lg font-semibold text-on-surface group-hover:text-primary transition-colors min-w-0 [overflow-wrap:anywhere]">${highlight(n.title || t('common.untitled'))}</h3>
           </div>
-          <span class="font-label-sm text-label-sm text-outline">${n.updatedAt || ''}</span>
+          <span class="font-label-sm text-label-sm text-outline">${esc(I.date(n.updatedAt))}</span>
         </div>
-        <p class="font-body-md text-body-md text-on-surface-variant line-clamp-2 mb-md">${highlight((n.content||'').slice(0,220))}</p>
-        <div class="flex items-center gap-sm">
-          <span class="bg-surface border border-outline-variant text-on-surface-variant px-sm py-xs rounded text-[12px] font-medium">${n.category || 'General'}</span>
+        <p dir="auto" class="font-body-md text-body-md text-on-surface-variant line-clamp-2 mb-md [overflow-wrap:anywhere]">${highlight((n.content||'').slice(0,220))}</p>
+        <div class="flex items-center gap-sm flex-wrap">
+          <span class="bg-surface border border-outline-variant text-on-surface-variant px-sm py-xs rounded text-[12px] font-medium">${esc(n.category || t('common.general'))}</span>
+          ${(n.tags || []).slice(0, 4).map(t => '<span class="font-label-sm text-label-sm text-on-surface-variant">#' + highlight(String(t)) + '</span>').join(' ')}
           <div class="flex-1"></div>
-          <div class="flex items-center gap-xs text-outline group-hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]">open_in_new</span><span class="font-label-sm text-label-sm">Open Note</span></div>
+          <div class="flex items-center gap-xs text-outline group-hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span><span class="font-label-sm text-label-sm">${esc(t('search.open_note'))}</span></div>
         </div>
       </a>`).join('');
   }
 
   document.getElementById('sort-toggle').addEventListener('click', () => {
     sortMode = sortMode === 'relevance' ? 'newest' : 'relevance';
-    document.getElementById('sort-label').textContent = sortMode === 'relevance' ? 'Relevance' : 'Newest';
-    sortResults(); renderResults();
+    sortResults(); renderLabels(); renderResults();
   });
 
+  function renderLabels() {
+    document.getElementById('sort-label').textContent = t('notes.sort_by') + ' ' + t(sortMode === 'relevance' ? 'search.relevance' : 'search.newest');
+    document.getElementById('search-title').textContent = q ? t('search.results_for', { q }) : t('search.search_results');
+    document.getElementById('search-count').textContent = q ? t('search.showing_count', { count: results.length }) : '';
+  }
+  window.addEventListener('rawabi:language', () => { renderLabels(); renderResults(); });
+
   (async () => {
-    document.getElementById('search-title').textContent = q ? `Search Results for "${q}"` : 'Search Results';
-    results = await RawabiApi.notes.search(q);
-    document.getElementById('search-count').textContent = `Showing ${results.length} result${results.length===1?'':'s'} found in your workspace`;
+    renderLabels();
+    results = q ? await RawabiApi.notes.search(q) : [];
+    if (!q) { const box = document.querySelector('#rw-search input'); if (box) box.focus(); }
+    renderLabels();
     sortResults();
     renderResults();
   })();

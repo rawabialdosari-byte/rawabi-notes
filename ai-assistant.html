@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html data-i18n-title="ai.ai_assistant" class="light" lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -9,9 +9,15 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="js/tailwind.config.js"></script>
 <script src="js/theme.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/brand.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600&family=Alexandria:wght@300..700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <link href="css/styles.css" rel="stylesheet"/>
 <style>
   .ai-gradient-border{position:relative;border-radius:16px;background:linear-gradient(135deg,#debaea,#f7d8ff,#fff7fd);}
+  html[data-theme="dark"] .ai-gradient-border{background:linear-gradient(135deg,#5b4366,#3d2f45,#1c1822);}
 </style>
 </head>
 <body class="font-body-md text-on-surface">
@@ -20,142 +26,627 @@
 <main class="app-main">
   <div class="flex flex-col xl:flex-row">
     <section class="flex-grow flex flex-col bg-background relative overflow-y-auto">
-      <div class="max-w-[800px] mx-auto w-full px-lg py-xl flex flex-col gap-xl">
+      <div class="max-w-[800px] mx-auto w-full px-md md:px-lg py-xl flex flex-col gap-xl">
         <div class="flex flex-col gap-lg">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">auto_awesome</span></div>
-            <h2 class="font-headline-lg text-headline-lg text-primary">Intelligent Workspace</h2>
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;" aria-hidden="true">auto_awesome</span></div>
+              <h2 data-i18n="ai.intelligent_workspace" class="font-headline-lg text-headline-lg text-primary">Intelligent Workspace</h2>
+            </div>
+            <button data-i18n-attr="title:ai.clear_the_conversation_and_start_fresh" id="new-chat" class="rw-chip-btn" title="Clear the conversation and start fresh"><span class="material-symbols-outlined" aria-hidden="true">add_comment</span> <span data-i18n="ai.new_chat">New chat</span></button>
           </div>
+
+          <!-- Backend status (shown only when AI isn't available) -->
+          <div id="ai-status" tabindex="-1" class="hidden rounded-xl border border-outline-variant bg-surface-container-lowest p-md flex flex-wrap items-start gap-3 transition-shadow" role="alert">
+            <span class="material-symbols-outlined text-error" aria-hidden="true">cloud_off</span>
+            <div class="min-w-[12rem] flex-1"><p id="ai-status-title" class="font-label-md text-on-surface font-semibold"></p><p id="ai-status-body" dir="auto" class="font-body-sm text-body-sm text-on-surface-variant mt-1 break-words"></p></div>
+            <button type="button" id="ai-status-retry" class="rw-chip-btn flex-none ms-auto"><span class="material-symbols-outlined" aria-hidden="true">refresh</span> <span data-i18n="ai.check_again">Check again</span></button>
+          </div>
+
+          <!-- Note the actions operate on -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-sm">
+            <label data-i18n="ai.working_on" for="note-picker" class="font-label-md text-label-md text-on-surface-variant whitespace-nowrap">Working on</label>
+            <div class="relative flex-grow">
+              <select id="note-picker" class="w-full bg-white border border-outline-variant rounded-lg ps-md pe-10 py-2 text-on-surface font-body-md appearance-none focus:border-primary focus:ring-1 focus:ring-primary/10 outline-none cursor-pointer">
+                <option data-i18n="ai.text_in_the_box_below" value="">Text in the box below</option>
+              </select>
+              <span class="material-symbols-outlined absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant" aria-hidden="true">expand_more</span>
+            </div>
+            <a id="open-note" href="#" class="hidden rw-chip-btn whitespace-nowrap"><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span> <span data-i18n="ai.open_note">Open note</span></a>
+          </div>
+
           <div class="ai-gradient-border p-1">
-            <textarea id="ai-input" class="w-full bg-white rounded-[15px] border-none focus:ring-0 font-body-lg text-body-lg p-lg min-h-[160px] resize-none text-on-surface placeholder-on-surface-variant/50 outline-none" placeholder="How can I help with your notes today?"></textarea>
+            <label data-i18n="ai.message_or_text_for_the_ai" for="ai-input" class="sr-only">Message or text for the AI</label>
+            <textarea data-i18n-attr="placeholder:ai.ask_anything_about_your_notes_or" id="ai-input" dir="auto" class="w-full bg-white rounded-[15px] border-none focus:ring-0 font-body-lg text-body-lg p-lg min-h-[140px] resize-y text-on-surface placeholder-on-surface-variant/80 outline-none" placeholder="Ask anything about your notes, or paste text and choose an action below…"></textarea>
           </div>
-          <div class="flex flex-wrap gap-sm" id="ai-actions">
-            <button data-a="Summarize" class="flex items-center gap-2 px-md py-2 rounded-lg border border-outline-variant bg-white text-on-surface-variant font-label-md hover:bg-surface-container-low transition-colors shadow-sm"><span class="material-symbols-outlined text-[18px]">summarize</span> Summarize</button>
-            <button data-a="Rewrite" class="flex items-center gap-2 px-md py-2 rounded-lg border border-outline-variant bg-white text-on-surface-variant font-label-md hover:bg-surface-container-low transition-colors shadow-sm"><span class="material-symbols-outlined text-[18px]">edit_note</span> Rewrite</button>
-            <button data-a="Improve Writing" class="flex items-center gap-2 px-md py-2 rounded-lg border border-outline-variant bg-white text-on-surface-variant font-label-md hover:bg-surface-container-low transition-colors shadow-sm"><span class="material-symbols-outlined text-[18px]">magic_button</span> Improve Writing</button>
-            <button data-a="Generate Title" class="flex items-center gap-2 px-md py-2 rounded-lg border border-outline-variant bg-white text-on-surface-variant font-label-md hover:bg-surface-container-low transition-colors shadow-sm"><span class="material-symbols-outlined text-[18px]">title</span> Generate Title</button>
-            <button data-a="Generate Tags" class="flex items-center gap-2 px-md py-2 rounded-lg border border-outline-variant bg-white text-on-surface-variant font-label-md hover:bg-surface-container-low transition-colors shadow-sm"><span class="material-symbols-outlined text-[18px]">sell</span> Generate Tags</button>
+          <div class="flex flex-wrap items-center gap-sm justify-between">
+            <p id="input-hint" data-i18n-skip class="font-body-sm text-body-sm text-on-surface-variant">Ask a question about your notes · <kbd class="font-label-sm">Ctrl</kbd>+<kbd class="font-label-sm">Enter</kbd> to send</p>
+            <button id="send-btn" class="flex items-center gap-2 bg-primary text-on-primary px-lg py-2 rounded-lg font-label-md hover:opacity-90 transition-all active:scale-[0.98] disabled:opacity-50"><span class="material-symbols-outlined text-[20px] rw-flip-rtl" aria-hidden="true">send</span> <span data-i18n="ai.ask_ai">Ask AI</span></button>
           </div>
+          <div data-i18n-attr="aria-label:ai.note_actions" class="flex flex-wrap gap-sm" id="ai-actions" role="group" aria-label="Note actions">
+            <button data-a="summarize" class="rw-chip-btn"><span class="material-symbols-outlined" aria-hidden="true">summarize</span> <span data-i18n="common.summarize">Summarize</span></button>
+            <button data-a="key_points" class="rw-chip-btn"><span class="material-symbols-outlined" aria-hidden="true">format_list_bulleted</span> <span data-i18n="ai.key_points">Key Points</span></button>
+            <button data-a="action_items" class="rw-chip-btn"><span class="material-symbols-outlined" aria-hidden="true">checklist</span> <span data-i18n="ai.action_items">Action Items</span></button>
+            <button data-a="rewrite" class="rw-chip-btn"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span> <span data-i18n="ai.rewrite">Rewrite</span></button>
+            <button data-a="improve" class="rw-chip-btn"><span class="material-symbols-outlined" aria-hidden="true">magic_button</span> <span data-i18n="ai.improve_writing">Improve Writing</span></button>
+            <button data-a="organize" class="rw-chip-btn"><span class="material-symbols-outlined" aria-hidden="true">view_agenda</span> <span data-i18n="ai.organize">Organize</span></button>
+            <button data-a="title" class="rw-chip-btn"><span class="material-symbols-outlined" aria-hidden="true">title</span> <span data-i18n="ai.generate_title">Generate Title</span></button>
+            <button data-a="tags" class="rw-chip-btn"><span class="material-symbols-outlined" aria-hidden="true">sell</span> <span data-i18n="ai.tags_category">Tags &amp; Category</span></button>
+          </div>
+          <p class="flex items-start gap-2 font-body-sm text-body-sm text-on-surface-variant"><span class="material-symbols-outlined text-[18px] mt-[1px]" aria-hidden="true">shield_lock</span><span data-i18n="ai.privacy_hint">Questions send Claude only the notes that match them — their titles are listed with each answer. Actions send only the selected note or the text in the box.</span></p>
         </div>
 
         <div class="flex flex-col gap-md">
           <div class="flex justify-between items-center">
-            <h3 class="font-label-md text-on-surface-variant uppercase tracking-wider">Latest Output</h3>
-            <div class="flex gap-2">
-              <button id="thumb-up" aria-label="Good response" class="p-1.5 rounded-full hover:bg-surface-container-low text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined text-md">thumb_up</span></button>
-              <button id="thumb-down" aria-label="Bad response" class="p-1.5 rounded-full hover:bg-surface-container-low text-on-surface-variant hover:text-error transition-colors"><span class="material-symbols-outlined text-md">thumb_down</span></button>
-            </div>
+            <h3 data-i18n="ai.conversation" class="font-label-md text-on-surface-variant uppercase tracking-wider">Conversation</h3>
+            <span id="ctx-info" class="font-label-sm text-label-sm text-on-surface-variant"></span>
           </div>
-          <div class="bg-white border border-outline-variant rounded-xl p-lg shadow-sm">
-            <div id="ai-output" class="prose prose-slate max-w-none text-on-surface font-body-md leading-relaxed">
-              <p class="text-on-surface-variant">Type a prompt or choose a quick action above to see AI output here.</p>
-            </div>
-            <div class="flex justify-end pt-md border-t border-outline-variant mt-md">
-              <button id="copy-note" class="flex items-center gap-2 bg-primary text-on-primary px-lg py-2 rounded-lg font-label-md hover:opacity-90 transition-all active:scale-[0.98]"><span class="material-symbols-outlined text-[20px]">content_copy</span> Copy to Note</button>
-            </div>
-          </div>
+          <div id="thread" class="flex flex-col gap-md" aria-live="polite"></div>
         </div>
       </div>
     </section>
 
-    <aside class="w-full xl:w-80 xl:h-[calc(100vh-64px)] bg-surface-container-lowest border-t xl:border-t-0 xl:border-l border-outline-variant flex flex-col">
+    <aside class="w-full xl:w-80 xl:h-[calc(100vh-64px)] xl:sticky xl:top-16 bg-surface-container-lowest border-t xl:border-t-0 xl:border-s border-outline-variant flex flex-col">
       <div class="p-lg border-b border-outline-variant flex justify-between items-center">
-        <h3 class="font-label-md font-bold text-on-surface">Recent Activity</h3>
-        <span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary">history</span>
+        <h3 data-i18n="ai.recent_activity" class="font-label-md font-bold text-on-surface">Recent Activity</h3>
+        <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">history</span>
       </div>
-      <div id="ai-history" class="flex-grow overflow-y-auto p-md space-y-md"></div>
+      <div id="ai-history" class="flex-grow overflow-y-auto p-md space-y-md max-h-[420px] xl:max-h-none"></div>
       <div class="p-lg bg-surface border-t border-outline-variant">
-        <button id="clear-history" class="w-full flex items-center justify-center gap-2 py-2 text-on-surface-variant font-label-md hover:bg-surface-container-high rounded-lg transition-colors"><span class="material-symbols-outlined text-sm">delete</span> Clear History</button>
+        <button id="clear-history" class="w-full flex items-center justify-center gap-2 py-2 text-on-surface-variant font-label-md hover:bg-surface-container-high rounded-lg transition-colors"><span class="material-symbols-outlined text-sm" aria-hidden="true">delete</span> <span data-i18n="ai.clear_history">Clear History</span></button>
       </div>
     </aside>
   </div>
 </main>
 
 <script src="js/api.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/ai.js"></script>
 <script src="js/shell.js"></script>
 <script>
-  RawabiAuth.requireAuth();
+  const { esc, markdown, htmlToText, copyText } = RawabiUtil;
+  const I = RawabiI18n, T = I.t;
+
   const input = document.getElementById('ai-input');
-  const output = document.getElementById('ai-output');
+  const picker = document.getElementById('note-picker');
+  const openNote = document.getElementById('open-note');
+  const thread = document.getElementById('thread');
   const historyEl = document.getElementById('ai-history');
-  const HKEY = 'rawabi_ai_history';
-  const ICONS = { 'Summarize':'summarize', 'Rewrite':'edit_note', 'Improve Writing':'magic_button', 'Generate Title':'title', 'Generate Tags':'sell' };
+  const sendBtn = document.getElementById('send-btn');
+  const actionsEl = document.getElementById('ai-actions');
+  const ctxInfo = document.getElementById('ctx-info');
 
-  // Prefill from the editor's "AI Refine" hand-off.
-  const seeded = localStorage.getItem('rawabi_ai_input');
-  if (seeded) { input.value = seeded; localStorage.removeItem('rawabi_ai_input'); }
+  // AI activity for this browser workspace (history persists; conversation lasts for the session).
+  const HKEY = 'rawabi_ai_history_v2';
+  const SKEY = 'rawabi_ai_session_v2';   // conversation context for this browser session
+  const MAX_CONTEXT_MESSAGES = 30;
 
-  const readHistory = () => { try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch (_) { return []; } };
-  const writeHistory = (h) => localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 20)));
+  const ACTIONS = {
+    chat:         { labelKey: 'ai.label_question',  icon: 'chat' },
+    summarize:    { labelKey: 'common.summarize',   icon: 'summarize' },
+    key_points:   { labelKey: 'ai.key_points',      icon: 'format_list_bulleted' },
+    action_items: { labelKey: 'ai.action_items',    icon: 'checklist' },
+    rewrite:      { labelKey: 'ai.rewrite',         icon: 'edit_note',    replaces: true },
+    improve:      { labelKey: 'ai.improve_writing', icon: 'magic_button', replaces: true },
+    organize:     { labelKey: 'ai.organize',        icon: 'view_agenda',  replaces: true },
+    title:        { labelKey: 'ai.generate_title',  icon: 'title',        json: true },
+    tags:         { labelKey: 'ai.tags_category',   icon: 'sell',         json: true },
+  };
 
-  function timeLabel(ts) {
-    const d = new Date(ts), now = new Date();
-    const sameDay = d.toDateString() === now.toDateString();
-    if (sameDay) return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    const yst = new Date(now); yst.setDate(now.getDate() - 1);
-    if (d.toDateString() === yst.toDateString()) return 'Yesterday';
-    return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  const label = (action) => T((ACTIONS[action] || ACTIONS.chat).labelKey);
+  const untitled = (x) => x || T('common.untitled');
+  // Model-facing descriptions of each action (kept in English; never shown in the UI).
+  const MODEL_LABEL = { summarize: 'Summarize', key_points: 'Extract the key points of', action_items: 'Extract the action items of', rewrite: 'Rewrite', improve: 'Improve the writing of', organize: 'Organize', title: 'Suggest titles for', tags: 'Suggest tags for' };
+  let lastCtx = null;
+  let notes = [];
+  let busy = null;                 // AbortController while a request runs
+  let starting = false;            // a request is being prepared (blocks double submits)
+  let busySince = 0;
+  let session = readJSON(sessionStorage, SKEY, { messages: [], turns: [] });
+  // Failed turns saved by an older version are not restored.
+  session.turns = (session.turns || []).filter((t) => t && !t.error);
+
+  function readJSON(store, key, def) { try { return JSON.parse(store.getItem(key)) || def; } catch (_) { return def; } }
+  // Only successful turns are kept for the session: a failed request is shown
+  // once, not restored later (possibly next to a different interface language).
+  function saveSession() {
+    const keep = () => JSON.stringify({ ...session, turns: session.turns.filter((t) => !t.error) });
+    try { sessionStorage.setItem(SKEY, keep()); }
+    catch (_) { session.turns = session.turns.slice(-10); try { sessionStorage.setItem(SKEY, keep()); } catch (_) {} }
+  }
+  const selectedNote = () => notes.find((n) => String(n.id) === picker.value) || null;
+
+  /* ---------------------------- note picker ----------------------------- */
+  async function loadNotes(selectId) {
+    notes = (await RawabiApi.notes.list()).slice().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    const cur = selectId != null ? String(selectId) : picker.value;
+    picker.innerHTML = '<option value="">' + esc(T('ai.text_in_the_box_below')) + '</option>' +
+      notes.map((n) => `<option value="${esc(n.id)}">${esc(untitled(n.title))}</option>`).join('');
+    picker.value = notes.some((n) => String(n.id) === cur) ? cur : '';
+    reflectPicker();
+  }
+  function reflectPicker() {
+    const n = selectedNote();
+    openNote.classList.toggle('hidden', !n);
+    if (n) openNote.href = 'create-note.html?id=' + encodeURIComponent(n.id);
+    document.getElementById('input-hint').innerHTML = n
+      ? T('ai.hint_note_html', { title: '<strong>' + esc(untitled(n.title)) + '</strong>' })
+      : T('ai.hint_default_html');
+  }
+  picker.addEventListener('change', reflectPicker);
+
+  /* ------------------------------ thread -------------------------------- */
+  function renderEmpty() {
+    if (session.turns.length) return;
+    const examples = notes.length
+      ? [T('ai.example_notes_1'), T('ai.example_notes_2'), T('ai.example_notes_3')]
+      : [T('ai.example_empty_1'), T('ai.example_empty_2'), T('ai.example_empty_3')];
+    thread.innerHTML = `
+      <div class="bg-white border border-outline-variant rounded-xl p-lg shadow-sm">
+        <p class="text-on-surface-variant font-body-md mb-md">${notes.length
+          ? esc(T('ai.empty_with_notes', { count: notes.length }))
+          : esc(T('ai.empty_no_notes'))}</p>
+        <div class="flex flex-wrap gap-sm">${examples.map((q) => `<button class="example rw-chip-btn">${esc(q)}</button>`).join('')}</div>
+      </div>`;
+    thread.querySelectorAll('.example').forEach((b) => b.addEventListener('click', () => { input.value = b.textContent; sendChat(); }));
   }
 
+  // Which of the user's notes went to Claude for this turn (privacy + honesty).
+  function sentLine(turn) {
+    if (turn.action !== 'chat') return esc(T(turn.noteId ? 'ai.sent_this_note' : 'ai.sent_text'));
+    const c = turn.ctx;
+    if (!c) return '';
+    if (!c.titles.length) return esc(T(c.total ? 'ai.sent_none' : 'ai.sent_no_notes'));
+    const titles = c.titles.map((x, i) => {
+      const id = c.ids && c.ids[i];
+      return id != null && noteById(id) ? '<a class="underline hover:text-primary" href="create-note.html?id=' + encodeURIComponent(id) + '">' + esc(x) + '</a>' : esc(x);
+    }).join(', ');
+    return esc(T(c.mode === 'recent' ? 'ai.sent_recent' : 'ai.sent_notes', { count: c.titles.length, total: c.total })) + ' ' + titles;
+  }
+
+  function turnShell(turn) {
+    const a = ACTIONS[turn.action] || ACTIONS.chat;
+    const el = document.createElement('div');
+    el.className = 'bg-white border border-outline-variant rounded-xl p-lg shadow-sm';
+    el.innerHTML = `
+      <div class="flex items-start gap-2 mb-md pb-md border-b border-outline-variant/60">
+        <span class="material-symbols-outlined text-[18px] text-primary mt-[2px]" aria-hidden="true">${a.icon}</span>
+        <div class="min-w-0"><p class="font-label-md text-on-surface break-words"><span class="text-on-surface-variant">${esc(label(turn.action))}${turn.noteTitle ? ' · ' + esc(turn.noteTitle) : ''}${turn.action === 'chat' ? ':' : ''}</span> ${turn.action === 'chat' ? esc(turn.prompt) : ''}</p>
+        <p class="turn-sent font-label-sm text-label-sm text-on-surface-variant mt-1 break-words">${sentLine(turn)}</p></div>
+      </div>
+      <div dir="auto" class="turn-body prose max-w-none text-on-surface font-body-md leading-relaxed break-words"></div>
+      <div class="turn-actions flex flex-wrap gap-sm justify-end pt-md border-t border-outline-variant mt-md hidden"></div>`;
+    return el;
+  }
+
+  function renderTurn(turn, el) {
+    el = el || turnShell(turn);
+    const body = el.querySelector('.turn-body');
+    const bar = el.querySelector('.turn-actions');
+    el.querySelector('.turn-sent').innerHTML = sentLine(turn);
+    if (turn.error) {
+      // Keep any text that already arrived (stopped / cut off), clearly marked as incomplete.
+      const partial = turn.partial && turn.partial.trim();
+      const msg = turn.errorCode === 'stopped' ? T('ai.stopped_before_finish')
+        : turn.errorCode === 'aborted' ? T('ai.stopped_partial')
+        : RawabiAI.errorMessage(turn.errorCode, turn.error) + (partial ? ' ' + T('ai.partial_kept') : '');
+      body.innerHTML = (partial ? '<div class="turn-partial">' + markdown(turn.partial) + '</div>' : '') +
+        `<div class="flex items-start gap-2 ${turn.errorCode === 'aborted' ? 'text-on-surface-variant' : 'text-error'} ${partial ? 'mt-md pt-md border-t border-outline-variant/60' : ''}" role="${turn.errorCode === 'aborted' ? 'status' : 'alert'}"><span class="material-symbols-outlined" aria-hidden="true">${turn.errorCode === 'aborted' ? 'stop_circle' : 'error'}</span><p>${esc(msg)}</p></div>`;
+      bar.classList.remove('hidden');
+      bar.innerHTML = (partial ? btn('content_copy', T('common.copy'), 'copy') : '') + '<button class="retry rw-chip-btn"><span class="material-symbols-outlined" aria-hidden="true">refresh</span> ' + esc(T('ai.try_again')) + '</button>';
+      const cp = bar.querySelector('.copy');
+      if (cp) cp.addEventListener('click', () => copyAndToast(turn.partial, T('ai.toast_copied')));
+      bar.querySelector('.retry').addEventListener('click', () => { if (busy || starting) return; el.remove(); session.turns = session.turns.filter((x) => x !== turn); saveSession(); rerun(turn); });
+      return el;
+    }
+    if (ACTIONS[turn.action] && ACTIONS[turn.action].json) renderJsonTurn(turn, body, bar);
+    else {
+      body.innerHTML = markdown(turn.response);
+      renderTextActions(turn, bar);
+    }
+    if (turn.fallback) {
+      body.insertAdjacentHTML('beforeend', '<p class="mt-md font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">info</span>' + esc(T('ai.answered_by_fallback', { model: turn.model || '' })) + '</p>');
+    }
+    return el;
+  }
+
+  function btn(icon, text, cls) {
+    return `<button class="${cls} rw-chip-btn"><span class="material-symbols-outlined" aria-hidden="true">${icon}</span> ${esc(text)}</button>`;
+  }
+  const noteById = (id) => notes.find((n) => String(n.id) === String(id));
+  async function copyAndToast(text, okMsg) {
+    if (await copyText(text)) RawabiShell.toast(okMsg);
+    else RawabiShell.toast(T('common.copy_failed'), 'error');
+  }
+
+  function renderTextActions(turn, bar) {
+    const note = turn.noteId ? noteById(turn.noteId) : null;
+    const replaces = ACTIONS[turn.action] && ACTIONS[turn.action].replaces;
+    bar.classList.remove('hidden');
+    bar.innerHTML =
+      btn('content_copy', T('common.copy'), 'copy') +
+      (note && replaces ? btn('find_replace', T('ai.replace_note'), 'replace') : '') +
+      (note ? btn('playlist_add', T('ai.add_to_note'), 'append') : '') +
+      btn('note_add', T('ai.save_as_new_note'), 'save-new');
+    bar.querySelector('.copy').addEventListener('click', () => copyAndToast(turn.response, T('ai.toast_copied')));
+    const rep = bar.querySelector('.replace');
+    if (rep) rep.addEventListener('click', () => replaceNote(note.id, turn.response));
+    const app = bar.querySelector('.append');
+    if (app) app.addEventListener('click', () => appendToNote(note.id, turn.response, label(turn.action)));
+    bar.querySelector('.save-new').addEventListener('click', () => {
+      const base = note ? note.title : (turn.noteTitle || '');
+      const title = replaces ? untitled(base) : `${label(turn.action)}${base ? ' — ' + base : ''}`;
+      saveNewNote({ title: turn.action === 'chat' ? turn.prompt.slice(0, 60) : title, md: turn.response, category: note ? note.category : '', tags: note ? note.tags : [] });
+    });
+  }
+
+  function renderJsonTurn(turn, body, bar) {
+    let data;
+    try { data = RawabiAI.parseJson(turn.response); }
+    catch (e) { body.innerHTML = `<p class="text-error">${esc(e.message)}</p>`; return; }
+    const note = turn.noteId ? noteById(turn.noteId) : null;
+    bar.classList.remove('hidden');
+    if (turn.action === 'title') {
+      const titles = (data.titles || []).filter(Boolean).slice(0, 5);
+      body.innerHTML = '<p class="font-bold mb-2">' + esc(T('ai.suggested_titles')) + '</p>' + (titles.length
+        ? '<ul class="!list-none !pl-0 flex flex-col gap-2">' + titles.map((t, i) => `
+            <li class="flex items-center justify-between gap-2 flex-wrap p-2 rounded-lg border border-outline-variant/60">
+              <span class="min-w-0 break-words">${esc(t)}</span>
+              <span class="flex gap-1">
+                <button data-i="${i}" class="t-copy rw-chip-btn" aria-label="${esc(T('ai.copy_title'))}"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span></button>
+                <button data-i="${i}" class="t-use rw-chip-btn">${esc(T(note ? 'ai.use_as_title' : 'ai.save_with_title'))}</button>
+              </span>
+            </li>`).join('') + '</ul>'
+        : '<p>' + esc(T('ai.no_titles')) + '</p>');
+      bar.classList.add('hidden');
+      body.querySelectorAll('.t-copy').forEach((b) => b.addEventListener('click', () => copyAndToast(titles[b.dataset.i], T('ai.toast_title_copied'))));
+      body.querySelectorAll('.t-use').forEach((b) => b.addEventListener('click', async () => {
+        const chosen = titles[b.dataset.i];
+        if (note) await updateNote(note.id, { title: chosen }, T('ai.toast_title_updated'));
+        else saveNewNote({ title: chosen, md: turn.source || '' });
+      }));
+      return;
+    }
+    // tags
+    const tags = [...new Set((data.tags || []).map((t) => String(t).replace(/^#/, '').trim()).filter(Boolean))].slice(0, 8);
+    const category = String(data.category || '').trim();
+    body.innerHTML = `
+      <p class="font-bold mb-2">${esc(T('ai.suggested_tags'))}</p>
+      <div class="flex flex-wrap gap-2 mb-md">${tags.map((tg) => `<span class="bg-surface-container text-on-surface-variant px-2 py-1 rounded text-xs">#${esc(tg)}</span>`).join('') || '<span>' + esc(T('ai.none')) + '</span>'}</div>
+      ${category ? `<p class="font-bold mb-1">${esc(T('ai.suggested_category'))}</p><p>${esc(category)}${data.is_existing_category ? '' : ' <span class="text-on-surface-variant text-xs">(' + esc(T('ai.new_category_badge')) + ')</span>'}</p>` : ''}`;
+    bar.innerHTML = btn('content_copy', T('ai.copy_tags'), 'copy') +
+      (note ? btn('sell', T('ai.apply_tags'), 'apply-tags') + (category ? btn('folder', T('ai.set_category'), 'apply-cat') : '')
+            : btn('note_add', T('ai.save_text_with_these'), 'save-new'));
+    bar.querySelector('.copy').addEventListener('click', () => copyAndToast(tags.join(', '), T('ai.toast_tags_copied')));
+    const at = bar.querySelector('.apply-tags');
+    if (at) at.addEventListener('click', async () => {
+      const fresh = noteById(note.id) || note;
+      const merged = [...new Set([...(fresh.tags || []), ...tags])];
+      await updateNote(note.id, { tags: merged }, T('ai.toast_tags_applied'));
+    });
+    const ac = bar.querySelector('.apply-cat');
+    if (ac) ac.addEventListener('click', async () => {
+      await ensureCategory(category);
+      await updateNote(note.id, { category }, T('ai.toast_category_set', { category }));
+    });
+    const sn = bar.querySelector('.save-new');
+    if (sn) sn.addEventListener('click', async () => {
+      if (category) await ensureCategory(category);
+      saveNewNote({ title: untitled((turn.source || '').split(/\s+/).slice(0, 6).join(' ')), md: turn.source || '', tags, category });
+    });
+  }
+
+  /* -------------------------- note mutations ---------------------------- */
+  async function ensureCategory(name) {
+    const cats = await RawabiApi.categories.list();
+    if (!cats.some((c) => c.name.toLowerCase() === name.toLowerCase())) await RawabiApi.categories.create({ name, description: '' });
+  }
+  async function updateNote(id, patch, msg, undo) {
+    try {
+      await RawabiApi.notes.update(id, patch);
+      await loadNotes();
+      RawabiShell.toast(msg, undefined, undo ? { label: T('common.undo'), onClick: undo } : { label: T('common.open'), href: 'create-note.html?id=' + encodeURIComponent(id) });
+    } catch (e) { RawabiShell.toast(e.message || T('ai.err_update_note'), 'error'); }
+  }
+  async function replaceNote(id, md) {
+    const before = noteById(id);
+    if (!before) return RawabiShell.toast(T('ai.err_note_missing'), 'error');
+    const prev = { content: before.content, html: before.html || '' };
+    const html = markdown(md);
+    await updateNote(id, { content: htmlToText(html), html }, T('ai.toast_replaced'), async () => {
+      await RawabiApi.notes.update(id, prev); await loadNotes(); RawabiShell.toast(T('ai.toast_undone'));
+    });
+  }
+  async function appendToNote(id, md, label) {
+    const n = noteById(id);
+    if (!n) return RawabiShell.toast(T('ai.err_note_missing'), 'error');
+    const prev = { content: n.content, html: n.html || '' };
+    const baseHtml = n.html || esc(n.content || '').replace(/\n/g, '<br>');
+    const addHtml = `<h3>${esc(label)}</h3>` + markdown(md);
+    const html = baseHtml + (baseHtml ? '<br>' : '') + addHtml;
+    await updateNote(id, { content: htmlToText(html), html }, T('ai.toast_added'), async () => {
+      await RawabiApi.notes.update(id, prev); await loadNotes(); RawabiShell.toast(T('ai.toast_undone'));
+    });
+  }
+  async function saveNewNote({ title, md, category, tags }) {
+    try {
+      const html = markdown(md);
+      const n = await RawabiApi.notes.create({ title: untitled((title || '').trim()), content: htmlToText(html), html, category: category || '', tags: tags || [] });
+      await loadNotes();
+      RawabiShell.toast(T('ai.toast_saved_new'), undefined, { label: T('common.open'), href: 'create-note.html?id=' + encodeURIComponent(n.id) });
+    } catch (e) { RawabiShell.toast(e.message || T('editor.err_save'), 'error'); }
+  }
+
+  /* ---------------------------- requests -------------------------------- */
+  function setBusy(ctrl) {
+    if (ctrl !== busy) busySince = ctrl ? Date.now() : 0;
+    busy = ctrl;
+    // Screen readers wait for the finished reply instead of reading every streamed chunk.
+    thread.setAttribute('aria-busy', ctrl ? 'true' : 'false');
+    actionsEl.querySelectorAll('button').forEach((b) => { b.disabled = !!ctrl; });
+    sendBtn.innerHTML = ctrl
+      ? '<span class="material-symbols-outlined text-[20px]" aria-hidden="true">stop_circle</span> <span>' + esc(T('ai.stop')) + '</span>'
+      : '<span class="material-symbols-outlined text-[20px] rw-flip-rtl" aria-hidden="true">send</span> <span>' + esc(T('ai.ask_ai')) + '</span>';
+  }
+
+  // Keep the conversation within the server's limits (count, size per message, total size).
+  function trimContext(msgs) {
+    return RawabiAI.fitHistory(msgs.slice(-MAX_CONTEXT_MESSAGES));
+  }
+
+  async function execute(turn, request) {
+    if (!session.turns.length) thread.innerHTML = '';
+    const el = turnShell(turn);
+    const body = el.querySelector('.turn-body');
+    body.innerHTML = '<div class="flex items-center gap-3 text-on-surface-variant"><span class="rw-typing" aria-hidden="true"><span></span><span></span><span></span></span><span>' + esc(T('common.claude_thinking')) + '</span></div>';
+    thread.prepend(el);
+    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+
+    const ctrl = new AbortController();
+    setBusy(ctrl); starting = false;
+    let raf = 0, streamed = '';
+    const json = ACTIONS[turn.action].json;
+    try {
+      turn.response = await RawabiAI.run({
+        ...request,
+        signal: ctrl.signal,
+        onMeta: (m) => { turn.model = m.model; turn.fallback = m.fallback; },
+        onText: json ? null : (full) => {
+          streamed = full;
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => { body.innerHTML = markdown(full); });
+        },
+      });
+      cancelAnimationFrame(raf);
+      if (!turn.response.trim()) throw new RawabiAI.AIError(RawabiAI.errorMessage('empty'), 'empty');
+      // Keep the conversation going: later questions can refer to this result.
+      session.messages = trimContext(session.messages.concat(
+        { role: 'user', content: turn.contextPrompt },
+        { role: 'assistant', content: turn.response.slice(0, 8000) }));
+      addHistory(turn);
+    } catch (e) {
+      cancelAnimationFrame(raf);
+      turn.partial = json ? '' : (e.partial || streamed || '');
+      if (e.code === 'aborted' && !turn.partial.trim()) { turn.errorCode = 'stopped'; turn.error = T('ai.stopped_before_finish'); }
+      else { turn.errorCode = e.code || ''; turn.error = e.message || T('ai.err_generic'); }
+    } finally {
+      setBusy(null);
+    }
+    // The site's AI isn't set up (no/invalid key, backend down…): that's what the
+    // status banner is for, so don't add the same error to the conversation.
+    if (turn.error && RawabiAI.isConfigError(turn.errorCode)) {
+      el.remove();
+      if (turn.action === 'chat' && !input.value.trim()) input.value = turn.prompt;
+      if (!session.turns.length) renderEmpty();
+      await checkStatus(true, turn.errorCode);
+      flagSetup();
+      return;
+    }
+    session.turns.push(turn);
+    session.turns = session.turns.slice(-20);
+    saveSession();
+    renderTurn(turn, el);
+  }
+
+  async function sendChat() {
+    if (starting) return;
+    if (busy) {
+      // The same button stops generation — but not on an accidental double click.
+      if (Date.now() - busySince > 700) busy.abort();
+      return;
+    }
+    const q = input.value.trim();
+    if (!q) { input.focus(); RawabiShell.toast(T('ai.err_type_question'), 'error'); return; }
+    if (await setupBlocked()) return;
+    starting = true;
+    try {
+      const n = selectedNote();
+      const contextPrompt = n ? `(I'm currently looking at my note "${n.title || 'Untitled'}".)\n\n${q}` : q;
+      const turn = { id: Date.now(), ts: Date.now(), action: 'chat', prompt: q, contextPrompt };
+      input.value = '';
+      const messages = trimContext(session.messages.concat({ role: 'user', content: contextPrompt }));
+      // Context: the selected note, notes matching this question (and the previous
+      // one, for follow-ups like "and the second one?"), and notes already used here.
+      const prevQ = [...session.turns].reverse().find((x) => x.action === 'chat');
+      const ctx = await RawabiAI.notesContext(q + ' ' + (prevQ ? prevQ.prompt : ''), { currentId: n ? n.id : null, stickyIds: session.ctxIds || [] });
+      session.ctxIds = [...new Set([...(ctx.ids || []).map(String), ...(session.ctxIds || [])])].slice(0, 8);
+      turn.ctx = { titles: ctx.titles, ids: ctx.ids, total: ctx.total, mode: ctx.mode };
+      lastCtx = ctx; renderCtxInfo();
+      await execute(turn, { action: 'chat', messages, context: ctx });
+    } catch (e) {
+      // Never fail silently (e.g. unreadable local data while picking notes).
+      RawabiShell.toast((e && e.message) || T('ai.err_generic'), 'error');
+    } finally { starting = false; }
+  }
+
+  async function runAction(action) {
+    if (busy || starting) return;
+    const n = selectedNote();
+    const text = n ? (n.content || '').trim() : input.value.trim();
+    if (!text) {
+      RawabiShell.toast(T(n ? 'ai.err_note_empty' : 'ai.err_no_text'), 'error');
+      (n ? picker : input).focus();
+      return;
+    }
+    if (await setupBlocked()) return;
+    const turn = {
+      id: Date.now(), ts: Date.now(), action, prompt: '',
+      noteId: n ? n.id : null, noteTitle: n ? untitled(n.title) : '',
+      source: n ? '' : text,
+      contextPrompt: `${MODEL_LABEL[action]} this ${n ? `note ("${n.title || 'Untitled'}")` : 'text'}:\n\n${text.slice(0, 6000)}`,
+    };
+    await execute(turn, { action, text, noteTitle: n ? n.title : '' });
+  }
+
+  function rerun(turn) {
+    if (turn.action === 'chat') { input.value = turn.prompt; sendChat(); return; }
+    if (turn.noteId && noteById(turn.noteId)) picker.value = String(turn.noteId);
+    else if (turn.source) { picker.value = ''; input.value = turn.source; }
+    reflectPicker();
+    runAction(turn.action);
+  }
+
+  sendBtn.addEventListener('click', sendChat);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendChat(); } });
+  actionsEl.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (b) runAction(b.dataset.a); });
+  document.getElementById('new-chat').addEventListener('click', () => {
+    if (busy) busy.abort();
+    session = { messages: [], turns: [], ctxIds: [] }; saveSession();
+    thread.innerHTML = ''; lastCtx = null; renderCtxInfo(); renderEmpty();
+    RawabiShell.toast(T('ai.toast_new_chat'));
+    input.focus();
+  });
+
+  /* ------------------------------ history ------------------------------- */
+  const readHistory = () => readJSON(localStorage, HKEY, []).filter((e) => e && typeof e.response === 'string');
+  const writeHistory = (h) => { try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 20))); } catch (_) {} };
+  function addHistory(turn) {
+    const h = readHistory();
+    h.unshift({ ts: turn.ts, action: turn.action, prompt: turn.prompt, noteId: turn.noteId || null, noteTitle: turn.noteTitle || '', source: (turn.source || '').slice(0, 20000), response: turn.response });
+    writeHistory(h); renderHistory();
+  }
+  function timeLabel(ts) {
+    const d = new Date(ts), now = new Date();
+    if (d.toDateString() === now.toDateString()) return I.time(d);
+    const yst = new Date(now); yst.setDate(now.getDate() - 1);
+    if (d.toDateString() === yst.toDateString()) return new Intl.RelativeTimeFormat(I.locale(), { numeric: 'auto' }).format(-1, 'day');
+    return I.date(d, { month: 'short', day: 'numeric' });
+  }
   function renderHistory() {
     const h = readHistory();
     if (!h.length) {
-      historyEl.innerHTML = '<div class="text-center text-on-surface-variant py-xl px-md"><span class="material-symbols-outlined text-[32px] mb-2 block opacity-60">history</span><p class="font-body-sm text-body-sm">Your AI actions will appear here.</p></div>';
+      document.getElementById('clear-history').classList.add('hidden');
+      historyEl.innerHTML = '<div class="text-center text-on-surface-variant py-xl px-md"><span class="material-symbols-outlined text-[32px] mb-2 block opacity-60" aria-hidden="true">history</span><p class="font-body-sm text-body-sm">' + esc(T('ai.history_empty')) + '</p></div>';
       return;
     }
-    historyEl.innerHTML = h.map((e, i) => `
-      <button data-i="${i}" class="hist-item w-full text-left p-md rounded-xl hover:bg-surface-container-low cursor-pointer transition-colors group">
-        <div class="flex items-center gap-2 mb-2"><span class="material-symbols-outlined text-[16px] text-primary">${ICONS[e.action] || 'auto_awesome'}</span><span class="font-label-sm text-on-surface-variant">${timeLabel(e.ts)}</span></div>
-        <p class="font-label-md text-on-surface group-hover:text-primary transition-colors line-clamp-2">${e.action}: ${e.preview}</p>
-      </button>`).join('');
-    historyEl.querySelectorAll('.hist-item').forEach(b => b.addEventListener('click', () => {
+    document.getElementById('clear-history').classList.remove('hidden');
+    historyEl.innerHTML = h.map((e, i) => {
+      const a = ACTIONS[e.action] || ACTIONS.chat;
+      const what = e.action === 'chat' ? e.prompt : (e.noteTitle || (e.source || '').slice(0, 60));
+      return `<button data-i="${i}" class="hist-item w-full text-start p-md rounded-xl hover:bg-surface-container-low cursor-pointer transition-colors group">
+        <div class="flex items-center gap-2 mb-2"><span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">${a.icon}</span><span class="font-label-sm text-on-surface-variant">${esc(timeLabel(e.ts))}</span></div>
+        <p class="font-label-md text-on-surface group-hover:text-primary transition-colors line-clamp-2">${esc(label(e.action))}: ${esc(what)}</p>
+      </button>`;
+    }).join('');
+    historyEl.querySelectorAll('.hist-item').forEach((b) => b.addEventListener('click', () => {
       const e = readHistory()[b.dataset.i];
-      if (e) { output.innerHTML = e.html; input.value = e.source; }
+      if (!e) return;
+      if (!session.turns.length) thread.innerHTML = '';
+      const turn = { ...e, id: Date.now(), contextPrompt: e.prompt };
+      thread.prepend(renderTurn(turn));
+      thread.firstElementChild.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
     }));
   }
+  document.getElementById('clear-history').addEventListener('click', async () => {
+    if (!readHistory().length) return;
+    if (!(await RawabiShell.confirm(T('ai.confirm_clear_history'), { confirmLabel: T('ai.clear_history'), danger: true }))) return;
+    localStorage.removeItem(HKEY); renderHistory(); RawabiShell.toast(T('ai.toast_history_cleared'));
+  });
 
-  // Local heuristic "AI" so the screen is functional without an external LLM.
-  function computeOutput(action, text) {
-    const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
-    if (action === 'Summarize')
-      return `<p class="font-bold mb-2">Summary</p><ul class="list-disc pl-5 flex flex-col gap-2">${sentences.slice(0,3).map(s=>`<li>${s}</li>`).join('')}</ul>`;
-    if (action === 'Generate Title')
-      return `<p class="font-bold mb-2">Suggested Titles</p><ul class="list-disc pl-5 flex flex-col gap-2"><li>${text.split(/\s+/).slice(0,6).join(' ')}</li><li>Notes on ${text.split(/\s+/).slice(0,3).join(' ')}</li></ul>`;
-    if (action === 'Generate Tags') {
-      const words = [...new Set(text.toLowerCase().match(/[a-z]{4,}/g) || [])].slice(0,6);
-      return `<div class="flex flex-wrap gap-2">${words.map(w=>`<span class="bg-surface-container text-on-surface-variant px-2 py-1 rounded text-xs">#${w}</span>`).join('')}</div>`;
-    }
-    return `<p class="font-bold mb-2">${action}</p><p>${text}</p>`;
+  /* ------------------------------ status -------------------------------- */
+  let aiStatus = null;
+  // Which banner applies (null = AI ready, or not checked yet).
+  function statusKey(s) {
+    if (!s || (s.reachable && s.verified)) return null;
+    if (!s.reachable) return 'unreachable';
+    if (s.error === 'placeholder_key') return 'placeholder';
+    if (!s.configured) return 'not_configured';
+    return 'unavailable';
+  }
+  // Every text comes from the dictionary of the current language.
+  function renderStatus() {
+    const s = aiStatus, key = statusKey(s);
+    const box = document.getElementById('ai-status');
+    box.classList.toggle('hidden', !key);
+    if (!key) return;
+    document.getElementById('ai-status-title').textContent = T('ai.status_' + key + '_title');
+    document.getElementById('ai-status-body').textContent = key === 'unavailable'
+      ? (s.error ? RawabiAI.errorMessage(s.error) : T('ai.status_unavailable_body'))
+      : T('ai.status_' + key + '_body');
+  }
+  // force: skip the server's cached check (after "Check again" or a failed request).
+  async function checkStatus(force, failedCode) {
+    const s = await RawabiAI.status({ refresh: !!force });
+    // A request just failed on setup but the cached check still says "ready":
+    // show what the request found instead of a misleading "all good".
+    if (failedCode && s.reachable && s.verified) { s.verified = false; s.error = failedCode; }
+    aiStatus = s; renderStatus();
+  }
+  // Known setup problem (no key, placeholder, rejected key, backend down…)?
+  const setupProblem = () => { const k = statusKey(aiStatus); return k === 'unreachable' || k === 'not_configured' || k === 'placeholder' || (k === 'unavailable' && RawabiAI.isConfigError(aiStatus.error)); };
+  function flagSetup() {
+    const box = document.getElementById('ai-status');
+    if (box.classList.contains('hidden')) return;
+    box.classList.add('ring-2', 'ring-error');
+    setTimeout(() => box.classList.remove('ring-2', 'ring-error'), 1600);
+    box.focus();
+  }
+  // Before a request: if setup is known to be broken, re-check once; if it's still
+  // broken, point at the banner and keep what the user typed.
+  async function setupBlocked() {
+    if (!setupProblem()) return false;
+    await checkStatus(true);
+    if (!setupProblem()) return false;
+    flagSetup();
+    return true;
+  }
+  document.getElementById('ai-status-retry').addEventListener('click', async (e) => {
+    const b = e.currentTarget; b.disabled = true;
+    try { await checkStatus(true); } finally { b.disabled = false; }
+    if (!statusKey(aiStatus)) RawabiShell.toast(T('ai.status_ready'));
+  });
+  // Coming back to the tab (e.g. after editing .env): re-check if something was wrong.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && statusKey(aiStatus)) checkStatus(true); });
+
+  function renderCtxInfo() {
+    const c = lastCtx;
+    ctxInfo.textContent = !c || !c.total ? '' : T('ai.ctx_sent', { used: c.notes.length, total: c.total });
   }
 
-  function runAction(action) {
-    const text = input.value.trim();
-    if (!text) { output.innerHTML = '<p class="text-on-surface-variant">Enter some text first, then choose an action.</p>'; return; }
-    const html = computeOutput(action, text);
-    output.innerHTML = html;
-    const h = readHistory();
-    h.unshift({ ts: Date.now(), action, source: text, html, preview: text.slice(0, 60) + (text.length > 60 ? '…' : '') });
-    writeHistory(h);
+  // Live language switch: re-render everything that was generated in script.
+  function renderThread() {
+    thread.innerHTML = '';
+    if (session.turns.length) session.turns.forEach((x) => thread.prepend(renderTurn(x)));
+    else renderEmpty();
+  }
+  window.addEventListener('rawabi:language', () => {
+    loadNotes();            // picker option + hint
+    if (!busy) renderThread();
+    setBusy(busy);         // re-label Ask AI / Stop in the new language, even mid-reply
+    renderHistory(); renderStatus(); renderCtxInfo();
+  });
+
+  /* ------------------------------- init --------------------------------- */
+  (async () => {
+    const params = new URLSearchParams(location.search);
+    await loadNotes(params.get('note'));
+    // Hand-off from the editor's "AI Refine" for an unsaved note.
+    const seeded = localStorage.getItem('rawabi_ai_input');
+    if (seeded) { picker.value = ''; reflectPicker(); input.value = seeded; localStorage.removeItem('rawabi_ai_input'); }
+    renderThread();
     renderHistory();
-  }
-
-  document.getElementById('ai-actions').addEventListener('click', (e) => {
-    const btn = e.target.closest('button'); if (btn) runAction(btn.dataset.a);
-  });
-  document.getElementById('copy-note').addEventListener('click', () => {
-    const text = output.innerText.trim();
-    if (!text || text.startsWith('Type a prompt')) { RawabiShell.toast('Run an action first', 'error'); return; }
-    localStorage.setItem('rawabi_ai_draft', text);
-    RawabiShell.toast('Output ready — opening editor');
-    setTimeout(()=>location.href='create-note.html', 700);
-  });
-  document.getElementById('clear-history').addEventListener('click', () => {
-    localStorage.removeItem(HKEY); renderHistory(); RawabiShell.toast('History cleared');
-  });
-  document.getElementById('thumb-up').addEventListener('click', () => RawabiShell.toast('Thanks for the feedback'));
-  document.getElementById('thumb-down').addEventListener('click', () => RawabiShell.toast('Thanks — we\'ll keep tuning'));
-
-  renderHistory();
+    checkStatus();
+  })();
 </script>
 </body>
 </html>

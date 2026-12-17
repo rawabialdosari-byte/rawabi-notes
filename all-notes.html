@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html data-i18n-title="notes.all_notes" class="light" lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -9,29 +9,34 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="js/tailwind.config.js"></script>
 <script src="js/theme.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/brand.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600&family=Alexandria:wght@300..700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <link href="css/styles.css" rel="stylesheet"/>
 </head>
 <body class="overflow-x-hidden">
 <div id="app-shell" data-active="all-notes" data-title="All Notes"></div>
 
 <main class="app-main">
-  <div class="p-lg max-w-container-max mx-auto min-h-screen">
+  <div class="p-md sm:p-lg max-w-container-max mx-auto min-h-screen rw-has-fab">
     <div id="cat-banner" class="hidden mb-lg"></div>
     <section class="flex flex-col md:flex-row md:items-center justify-between mb-xl gap-md">
       <div id="filters" class="flex flex-wrap items-center gap-sm">
-        <button data-filter="all" class="px-lg py-2 bg-primary text-on-primary rounded-full font-label-md text-label-md transition-all">All</button>
-        <button data-filter="pinned" class="px-lg py-2 bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container transition-all">Pinned</button>
-        <button data-filter="favorite" class="px-lg py-2 bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container transition-all">Favorites</button>
+        <button data-i18n="notes.all" data-filter="all" aria-pressed="true" class="px-lg py-2 bg-primary text-on-primary rounded-full font-label-md text-label-md transition-all">All</button>
+        <button data-i18n="common.pinned" data-filter="pinned" class="px-lg py-2 bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container transition-all">Pinned</button>
+        <button data-i18n="common.favorites" data-filter="favorite" class="px-lg py-2 bg-surface border border-outline-variant text-on-surface-variant rounded-full font-label-md text-label-md hover:bg-surface-container transition-all">Favorites</button>
       </div>
       <div class="flex items-center gap-sm">
-        <span class="font-label-md text-label-md text-on-surface-variant">Sort by:</span>
+        <label for="sort" data-i18n="notes.sort_by" class="font-label-md text-label-md text-on-surface-variant">Sort by:</label>
         <div class="relative">
-          <select id="sort" class="appearance-none bg-surface border border-outline-variant rounded-lg py-2 pl-4 pr-10 font-label-md text-label-md text-primary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer">
-            <option value="recent">Recent</option>
-            <option value="az">A-Z</option>
-            <option value="category">Category</option>
+          <select id="sort" class="appearance-none bg-surface border border-outline-variant rounded-lg py-2 ps-4 pe-10 font-label-md text-label-md text-primary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer">
+            <option data-i18n="notes.recent" value="recent">Recent</option>
+            <option data-i18n="notes.a_z" value="az">A-Z</option>
+            <option data-i18n="common.category" value="category">Category</option>
           </select>
-          <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant">expand_more</span>
+          <span class="material-symbols-outlined absolute end-2 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant" aria-hidden="true">expand_more</span>
         </div>
       </div>
     </section>
@@ -40,46 +45,49 @@
   </div>
 </main>
 
-<a href="create-note.html" class="fixed bottom-lg right-lg w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 z-50 group">
-  <span class="material-symbols-outlined text-[28px]">add</span>
-  <span class="absolute right-full mr-4 bg-inverse-surface text-inverse-on-surface px-3 py-1.5 rounded-lg text-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">New Note</span>
+<a data-i18n-attr="aria-label:common.new_note" href="create-note.html" aria-label="New note" class="rw-fab-mobile fixed bottom-lg end-lg w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 z-50 group">
+  <span class="material-symbols-outlined text-[28px]" aria-hidden="true">add</span>
+  <span data-i18n="common.new_note_2" class="absolute end-full me-4 bg-inverse-surface text-inverse-on-surface px-3 py-1.5 rounded-lg text-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">New Note</span>
 </a>
 
 <!-- Delete confirm modal -->
-<div id="delete-modal" class="modal-backdrop">
+<div id="delete-modal" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-desc">
   <div class="modal-panel p-xl">
     <div class="flex items-center gap-3 mb-md">
-      <div class="w-10 h-10 rounded-full bg-error-container flex items-center justify-center"><span class="material-symbols-outlined text-error">delete</span></div>
-      <h3 class="font-headline-md text-headline-md text-on-surface">Delete note?</h3>
+      <div class="w-10 h-10 rounded-full bg-error-container flex items-center justify-center"><span class="material-symbols-outlined text-error" aria-hidden="true">delete</span></div>
+      <h2 data-i18n="notes.delete_note" id="delete-title" class="font-headline-md text-headline-md text-on-surface">Delete note?</h2>
     </div>
-    <p class="font-body-sm text-body-sm text-on-surface-variant mb-xl">This action can't be undone. The note will be permanently removed from your workspace.</p>
+    <p id="delete-desc" data-i18n="notes.the_note_will_be_removed_from" class="font-body-sm text-body-sm text-on-surface-variant mb-xl">The note will be removed from your workspace. You can undo this right after deleting.</p>
     <div class="flex gap-sm justify-end">
-      <button id="cancel-delete" class="px-lg py-2.5 bg-surface border border-outline-variant text-on-surface rounded-lg font-label-md text-label-md hover:bg-surface-container transition-colors">Cancel</button>
-      <button id="confirm-delete" class="px-lg py-2.5 bg-error text-on-error rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Delete</button>
+      <button data-i18n="common.cancel" id="cancel-delete" class="px-lg py-2.5 bg-surface border border-outline-variant text-on-surface rounded-lg font-label-md text-label-md hover:bg-surface-container transition-colors">Cancel</button>
+      <button data-i18n="notes.delete" id="confirm-delete" class="px-lg py-2.5 bg-error text-on-error rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Delete</button>
     </div>
   </div>
 </div>
 
 <script src="js/api.js"></script>
+<script src="js/utils.js"></script>
 <script src="js/shell.js"></script>
 <script>
-  RawabiAuth.requireAuth();
+  const { esc } = RawabiUtil;
+  const I = RawabiI18n, t = I.t;
   let allNotes = [], activeFilter = 'all', pendingDelete = null;
   let categoryFilter = new URLSearchParams(location.search).get('category') || '';
   const grid = document.getElementById('notes-grid');
   const modal = document.getElementById('delete-modal');
+  const FILL = " style=\"font-variation-settings:'FILL' 1;\"";
 
   function renderBanner() {
     const b = document.getElementById('cat-banner');
     if (!categoryFilter) { b.classList.add('hidden'); return; }
     b.classList.remove('hidden');
     b.innerHTML = `<div class="flex items-center gap-sm flex-wrap">
-      <span class="font-body-md text-on-surface-variant">Notes in</span>
+      <span class="font-body-md text-on-surface-variant">${esc(t('notes.notes_in'))}</span>
       <span class="inline-flex items-center gap-2 px-3 py-1 bg-primary-container text-on-primary rounded-full font-label-md text-label-md">
-        <span class="material-symbols-outlined text-[16px]">folder</span>${categoryFilter}
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">folder</span>${esc(categoryFilter)}
       </span>
       <button id="clear-cat" class="inline-flex items-center gap-1 text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md">
-        <span class="material-symbols-outlined text-[18px]">close</span>Clear filter
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>${esc(t('notes.clear_filter'))}
       </button></div>`;
     b.querySelector('#clear-cat').addEventListener('click', () => {
       categoryFilter = '';
@@ -88,59 +96,94 @@
     });
   }
 
+  const createCard = () => `
+      <a href="create-note.html" class="group border-2 border-dashed border-outline-variant rounded-xl p-lg flex flex-col items-center justify-center gap-sm hover:border-primary/40 hover:bg-surface-container transition-all cursor-pointer min-h-[200px]">
+        <div class="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center group-hover:bg-primary/10 transition-colors">
+          <span class="material-symbols-outlined text-outline-variant group-hover:text-primary transition-colors text-[32px]" aria-hidden="true">add</span>
+        </div>
+        <span class="font-label-md text-label-md text-on-surface-variant group-hover:text-primary transition-colors">${esc(t('notes.create_new_note'))}</span>
+      </a>`;
+
+  function emptyMessage() {
+    if (!allNotes.length) {
+      return `<div class="col-span-full text-center py-2xl text-on-surface-variant">
+        <span class="inline-block mb-md">${window.RawabiBrand ? RawabiBrand.mark({ size: 30, decorative: true }) : ""}</span>
+        <p class="font-headline-md text-headline-md text-on-surface mb-xs">${esc(t('templates.no_notes_yet'))}</p>
+        <p class="font-body-md mb-lg">${t('notes.capture_first_idea_html')}</p>
+      </div>`;
+    }
+    const key = 'notes.empty_' + (activeFilter === 'pinned' ? 'pinned' : activeFilter === 'favorite' ? 'favorite' : 'all') + (categoryFilter ? '_in' : '');
+    return `<div class="col-span-full text-center py-xl text-on-surface-variant font-body-md">${esc(t(key, { category: categoryFilter }))}</div>`;
+  }
+
   function render() {
     let list = allNotes.slice();
     if (categoryFilter) list = list.filter(n => (n.category || '') === categoryFilter);
     if (activeFilter === 'pinned') list = list.filter(n => n.pinned);
     if (activeFilter === 'favorite') list = list.filter(n => n.favorite);
     const sort = document.getElementById('sort').value;
-    if (sort === 'az') list.sort((a,b) => a.title.localeCompare(b.title));
-    else if (sort === 'category') list.sort((a,b) => (a.category||'').localeCompare(b.category||''));
-    else list.sort((a,b) => (b.updatedAt||'').localeCompare(a.updatedAt||''));
+    const loc = I.locale();
+    const cmp = sort === 'az' ? (a, b) => (a.title || '').localeCompare(b.title || '', loc)
+      : sort === 'category' ? (a, b) => (a.category || '').localeCompare(b.category || '', loc)
+      : (a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '');
+    // Pinned notes always come first, then the chosen order.
+    list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || cmp(a, b));
 
-    grid.innerHTML = list.map(n => `
-      <article data-id="${n.id}" class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl flex flex-col gap-md note-card-hover relative overflow-hidden group ${n.pinned ? '' : ''}">
-        <div class="flex justify-between items-start">
-          <span class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full font-label-sm text-label-sm">${n.category || 'General'}</span>
-          <div class="flex items-center gap-xs">
-            <button class="pin-btn ${n.pinned ? 'text-primary' : 'text-on-surface-variant hover:text-primary'} transition-colors">
-              <span class="material-symbols-outlined text-[20px]" ${n.pinned ? "style=\"font-variation-settings:'FILL' 1;\"" : ''}>push_pin</span>
+    grid.innerHTML = (list.length ? '' : emptyMessage()) + list.map(n => {
+      const title = esc(n.title || t('common.untitled'));
+      return `
+      <article data-id="${esc(n.id)}" class="bg-surface-container-lowest border ${n.pinned ? 'border-primary/40' : 'border-outline-variant'} p-lg rounded-xl flex flex-col gap-md note-card-hover relative overflow-hidden group">
+        <div class="flex justify-between items-start gap-sm">
+          <span class="px-3 py-1 bg-surface-container-high text-on-surface-variant rounded-full font-label-sm text-label-sm truncate max-w-[60%]">${esc(n.category || t('common.general'))}</span>
+          <div class="flex items-center -me-2">
+            <button class="pin-btn rw-hit ${n.pinned ? 'text-primary' : 'text-on-surface-variant hover:text-primary'} transition-colors" aria-pressed="${!!n.pinned}" aria-label="${esc(t(n.pinned ? 'notes.unpin_x' : 'notes.pin_x', { title: n.title || t('common.untitled') }))}" title="${esc(t(n.pinned ? 'notes.unpin' : 'notes.pin'))}">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true"${n.pinned ? FILL : ''}>push_pin</span>
             </button>
-            <button class="fav-btn ${n.favorite ? 'text-error' : 'text-on-surface-variant hover:text-error'} transition-colors">
-              <span class="material-symbols-outlined text-[20px]" ${n.favorite ? "style=\"font-variation-settings:'FILL' 1;\"" : ''}>favorite</span>
+            <button class="fav-btn rw-hit ${n.favorite ? 'text-error' : 'text-on-surface-variant hover:text-error'} transition-colors" aria-pressed="${!!n.favorite}" aria-label="${esc(t(n.favorite ? 'notes.unfavorite_x' : 'notes.favorite_x', { title: n.title || t('common.untitled') }))}" title="${esc(t(n.favorite ? 'notes.unfavorite' : 'notes.favorite'))}">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true"${n.favorite ? FILL : ''}>favorite</span>
             </button>
-            <button class="del-btn text-on-surface-variant hover:text-error transition-colors">
-              <span class="material-symbols-outlined text-[20px]">delete</span>
+            <button class="del-btn rw-hit text-on-surface-variant hover:text-error transition-colors" aria-label="${esc(t('notes.delete_x', { title: n.title || t('common.untitled') }))}" title="${esc(t('notes.delete'))}">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
             </button>
           </div>
         </div>
-        <a href="create-note.html?id=${n.id}" class="block">
-          <h3 class="font-headline-md text-headline-md font-bold mb-xs line-clamp-1">${n.title}</h3>
-          <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-3">${(n.content||'').replace(/\n/g,'<br>')}</p>
+        <a href="create-note.html?id=${encodeURIComponent(n.id)}" class="block">
+          <h3 dir="auto" class="font-headline-md text-headline-md font-bold mb-xs line-clamp-1 [overflow-wrap:anywhere]">${title}</h3>
+          <p dir="auto" class="font-body-sm text-body-sm text-on-surface-variant line-clamp-3 [overflow-wrap:anywhere]">${esc(n.content || '').replace(/\n/g, '<br>')}</p>
         </a>
-        <div class="mt-auto flex items-center justify-between pt-md border-t border-outline-variant/30">
-          <span class="font-label-sm text-label-sm text-outline">${n.updatedAt || ''}</span>
+        <div class="mt-auto flex items-center justify-between gap-sm pt-md border-t border-outline-variant/30">
+          <span class="font-label-sm text-label-sm text-outline whitespace-nowrap">${esc(I.date(n.updatedAt))}</span>
+          <span class="font-label-sm text-label-sm text-on-surface-variant truncate">${(n.tags || []).slice(0, 3).map(tag => '#' + esc(tag)).join(' ')}</span>
         </div>
-      </article>`).join('') + `
-      <a href="create-note.html" class="group border-2 border-dashed border-outline-variant rounded-xl p-lg flex flex-col items-center justify-center gap-sm hover:border-primary/40 hover:bg-surface-container transition-all cursor-pointer min-h-[200px]">
-        <div class="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center group-hover:bg-primary/10 transition-colors">
-          <span class="material-symbols-outlined text-outline-variant group-hover:text-primary transition-colors text-[32px]">add</span>
-        </div>
-        <span class="font-label-md text-label-md text-on-surface-variant group-hover:text-primary transition-colors">Create new note</span>
-      </a>`;
+      </article>`;
+    }).join('') + createCard();
 
     grid.querySelectorAll('article').forEach(card => {
       const id = card.dataset.id;
-      card.querySelector('.pin-btn').addEventListener('click', async () => {
-        const n = allNotes.find(x => x.id == id); await RawabiApi.notes.update(id, { pinned: !n.pinned });
+      const toggle = async (field, onMsg, offMsg) => {
+        const n = allNotes.find(x => String(x.id) === id);
+        if (!n) return;
+        await RawabiApi.notes.update(id, { [field]: !n[field] });
         allNotes = await RawabiApi.notes.list(); render();
-      });
-      card.querySelector('.fav-btn').addEventListener('click', async () => {
-        const n = allNotes.find(x => x.id == id); await RawabiApi.notes.update(id, { favorite: !n.favorite });
-        allNotes = await RawabiApi.notes.list(); render();
-      });
-      card.querySelector('.del-btn').addEventListener('click', () => { pendingDelete = id; modal.classList.add('show'); });
+        const again = grid.querySelector('article[data-id="' + CSS.escape(id) + '"] .' + (field === 'pinned' ? 'pin-btn' : 'fav-btn'));
+        if (again) again.focus();
+        RawabiShell.toast(!n[field] ? onMsg : offMsg);
+      };
+      card.querySelector('.pin-btn').addEventListener('click', () => toggle('pinned', t('notes.toast_pinned'), t('notes.toast_unpinned')));
+      card.querySelector('.fav-btn').addEventListener('click', () => toggle('favorite', t('notes.toast_favorited'), t('notes.toast_unfavorited')));
+      card.querySelector('.del-btn').addEventListener('click', () => openModal(id));
     });
+  }
+
+  let lastFocus = null;
+  function openModal(id) {
+    pendingDelete = id; lastFocus = document.activeElement;
+    modal.classList.add('show');
+    document.getElementById('cancel-delete').focus();
+  }
+  function closeModal() {
+    modal.classList.remove('show'); pendingDelete = null;
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
   }
 
   document.getElementById('filters').addEventListener('click', (e) => {
@@ -149,21 +192,48 @@
     document.querySelectorAll('#filters button').forEach(b => {
       b.classList.remove('bg-primary','text-on-primary');
       b.classList.add('bg-surface','text-on-surface-variant','border','border-outline-variant');
+      b.setAttribute('aria-pressed', 'false');
     });
     btn.classList.add('bg-primary','text-on-primary');
     btn.classList.remove('bg-surface','text-on-surface-variant','border','border-outline-variant');
+    btn.setAttribute('aria-pressed', 'true');
     render();
   });
   document.getElementById('sort').addEventListener('change', render);
-  document.getElementById('cancel-delete').addEventListener('click', () => modal.classList.remove('show'));
+  document.getElementById('cancel-delete').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('show')) closeModal(); });
   document.getElementById('confirm-delete').addEventListener('click', async () => {
-    await RawabiApi.notes.remove(pendingDelete);
-    modal.classList.remove('show');
+    if (!pendingDelete) return;
+    const id = pendingDelete;
+    const removed = allNotes.find(n => String(n.id) === String(id));
+    await RawabiApi.notes.remove(id);
+    lastFocus = null; closeModal();
     allNotes = await RawabiApi.notes.list(); render();
-    RawabiShell.toast('Note deleted');
+    (grid.querySelector('article a, a') || document.getElementById('main')).focus();
+    offerUndo(removed);
   });
 
-  (async () => { allNotes = await RawabiApi.notes.list(); renderBanner(); render(); })();
+  function offerUndo(removed) {
+    RawabiShell.toast(t('notes.toast_deleted'), undefined, removed ? {
+      label: t('common.undo'),
+      onClick: async () => {
+        const notes = await RawabiApi.notes.list();
+        if (!notes.some(n => String(n.id) === String(removed.id))) await RawabiApi.notes.saveAll([removed, ...notes]);
+        allNotes = await RawabiApi.notes.list(); render();
+        RawabiShell.toast(t('notes.toast_restored'));
+      },
+    } : undefined);
+  }
+
+  (async () => {
+    allNotes = await RawabiApi.notes.list(); renderBanner(); render();
+    // A note deleted from the editor arrives here with an Undo offer.
+    let fromEditor = null;
+    try { fromEditor = JSON.parse(sessionStorage.getItem('rawabi_undo_note') || 'null'); sessionStorage.removeItem('rawabi_undo_note'); } catch (_) {}
+    if (fromEditor && fromEditor.id) offerUndo(fromEditor);
+  })();
+  window.addEventListener('rawabi:language', () => { renderBanner(); render(); });
 </script>
 </body>
 </html>

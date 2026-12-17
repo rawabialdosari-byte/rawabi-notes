@@ -1,0 +1,16 @@
+# Secrets
+.env
+.env.*
+!.env.example
+credentials.json
+.claude/settings.local.json
+
+# Dependencies / build output
+node_modules/
+.netlify/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

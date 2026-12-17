@@ -1,0 +1,25 @@
+/* Rawabi Notes — British English (overrides) dictionary (en-GB). Keys are shared by every language; see js/i18n.js. */
+RawabiI18n.register("en-GB", {
+ "ai.example_empty_3": "How should I organise notes with categories?",
+ "ai.example_notes_1": "Summarise what I have been writing about lately",
+ "ai.organize": "Organise",
+ "categories.default_description": "Notes organised under this category.",
+ "categories.organize_your_workspace_by_topic_and": "Organise your workspace by topic and project.",
+ "common.favorites": "Favourites",
+ "common.summarize": "Summarise",
+ "editor.insights_hint": "Write a few sentences, then let Claude summarise the note or suggest a title, tags and a category.",
+ "notes.empty_favorite": "No favourite notes yet.",
+ "notes.empty_favorite_in": "No favourite notes in “{category}” yet.",
+ "notes.favorite": "Favourite",
+ "notes.favorite_x": "Add to favourites: {title}",
+ "notes.toast_favorited": "Added to favourites",
+ "notes.toast_unfavorited": "Removed from favourites",
+ "notes.unfavorite": "Unfavourite",
+ "notes.unfavorite_x": "Remove from favourites: {title}",
+ "notfound.help_center": "Help Centre",
+ "settings.accent_color": "Accent Colour",
+ "settings.choose_a_highlight_color_for_the": "Choose a highlight colour for the interface.",
+ "settings.customize_how_rawabi_notes_looks_on": "Customise how Rawabi Notes looks on your device.",
+ "settings.the_rawabi_notes_assistant_uses_claude": "The Rawabi Notes assistant uses Claude by Anthropic to chat about your notes, summarise them, suggest titles, tags and categories, and rewrite or organise content. Notes are sent to the AI only when you use an AI feature.",
+ "templates.start_your_first_professional_note_with": "Start your first professional note with AI. Organise your research, synthesise ideas, and create high-output documentation in seconds."
+});

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html data-i18n-title="common.settings" class="light" lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -9,6 +9,11 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="js/tailwind.config.js"></script>
 <script src="js/theme.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/brand.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600&family=Alexandria:wght@300..700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <link href="css/styles.css" rel="stylesheet"/>
 <style>.glass-card{background:linear-gradient(135deg,rgba(247,216,255,.4),rgba(255,247,253,.6));border:1px solid #c3c7cc;}
 html[data-theme="dark"] .glass-card{background:linear-gradient(135deg,rgba(106,79,118,.25),rgba(32,28,38,.6));border:1px solid #4b444d;}
@@ -22,102 +27,87 @@ html[data-theme="dark"] .glass-card{background:linear-gradient(135deg,rgba(106,7
 <main class="app-main">
   <div class="max-w-container-max mx-auto px-lg py-xl">
     <div class="mb-xl">
-      <h2 class="font-headline-lg text-headline-lg text-primary tracking-tight">Settings</h2>
-      <p class="text-on-surface-variant font-body-md mt-1">Manage your preferences and workspace configuration.</p>
+      <h2 data-i18n="common.settings" class="font-headline-lg text-headline-lg text-primary tracking-tight">Settings</h2>
+      <p data-i18n="settings.manage_your_preferences_and_workspace_configuration" class="text-on-surface-variant font-body-md mt-1">Manage your preferences and workspace configuration.</p>
     </div>
 
     <div class="flex flex-col lg:flex-row gap-xl">
-      <nav class="w-full lg:w-56 flex lg:flex-col gap-xs overflow-x-auto no-scrollbar">
-        <button data-tab="appearance" class="tab-btn w-full flex items-center gap-3 px-4 py-3 bg-surface-container-highest text-primary font-semibold rounded-xl text-left transition-all whitespace-nowrap"><span class="material-symbols-outlined">palette</span><span class="font-label-md text-label-md">Appearance</span></button>
-        <button data-tab="language" class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low rounded-xl text-left transition-all whitespace-nowrap"><span class="material-symbols-outlined">language</span><span class="font-label-md text-label-md">Language</span></button>
-        <button data-tab="notifications" class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low rounded-xl text-left transition-all whitespace-nowrap"><span class="material-symbols-outlined">notifications_active</span><span class="font-label-md text-label-md">Notifications</span></button>
-        <button data-tab="privacy" class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low rounded-xl text-left transition-all whitespace-nowrap"><span class="material-symbols-outlined">security</span><span class="font-label-md text-label-md">Privacy &amp; Safety</span></button>
-        <button data-tab="data" class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low rounded-xl text-left transition-all whitespace-nowrap"><span class="material-symbols-outlined">database</span><span class="font-label-md text-label-md">Data &amp; Storage</span></button>
-      </nav>
+      <div role="tablist" data-i18n-attr="aria-label:common.settings" class="w-full lg:w-56 grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-col gap-xs lg:self-start">
+        <button type="button" role="tab" id="tab-appearance" aria-controls="panel-appearance" data-tab="appearance" class="tab-btn sm:w-auto lg:w-full flex items-center gap-3 px-4 py-3 bg-surface-container-highest text-primary font-semibold rounded-xl text-start transition-all min-w-0"><span class="material-symbols-outlined" aria-hidden="true">palette</span><span data-i18n="settings.appearance" class="font-label-md text-label-md">Appearance</span></button>
+        <button type="button" role="tab" id="tab-language" aria-controls="panel-language" data-tab="language" class="tab-btn sm:w-auto lg:w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low rounded-xl text-start transition-all min-w-0"><span class="material-symbols-outlined" aria-hidden="true">language</span><span data-i18n="settings.language" class="font-label-md text-label-md">Language</span></button>
+        <button type="button" role="tab" id="tab-privacy" aria-controls="panel-privacy" data-tab="privacy" class="tab-btn sm:w-auto lg:w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low rounded-xl text-start transition-all min-w-0"><span class="material-symbols-outlined" aria-hidden="true">security</span><span data-i18n="settings.privacy_safety" class="font-label-md text-label-md">Privacy &amp; Safety</span></button>
+        <button type="button" role="tab" id="tab-data" aria-controls="panel-data" data-tab="data" class="tab-btn sm:w-auto lg:w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-low rounded-xl text-start transition-all min-w-0"><span class="material-symbols-outlined" aria-hidden="true">database</span><span data-i18n="settings.data_storage" class="font-label-md text-label-md">Data &amp; Storage</span></button>
+      </div>
 
       <div class="flex-grow space-y-lg">
         <!-- Appearance -->
-        <div data-panel="appearance" class="space-y-lg">
+        <div data-panel="appearance" role="tabpanel" id="panel-appearance" aria-labelledby="tab-appearance" class="space-y-lg">
           <section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
-            <div class="p-lg border-b border-outline-variant"><h3 class="font-headline-md text-headline-md text-primary">Appearance</h3><p class="font-body-sm text-body-sm text-on-surface-variant">Customize how Rawabi Notes looks on your device.</p></div>
+            <div class="p-lg border-b border-outline-variant"><h3 data-i18n="settings.appearance" class="font-headline-md text-headline-md text-primary">Appearance</h3><p data-i18n="settings.customize_how_rawabi_notes_looks_on" class="font-body-sm text-body-sm text-on-surface-variant">Customize how Rawabi Notes looks on your device.</p></div>
             <div class="p-lg space-y-xl">
               <div>
-                <label class="font-label-md text-label-md text-on-surface block mb-md">Theme Mode</label>
-                <div class="grid grid-cols-3 gap-md">
-                  <button data-theme-choice="light" class="theme-btn flex flex-col items-center gap-sm p-4 border border-outline-variant bg-surface rounded-xl transition-all"><div class="w-full h-20 rounded-lg border border-outline-variant flex items-center justify-center" style="background:#ffffff"><span class="material-symbols-outlined" style="color:#6e517a">light_mode</span></div><span class="font-label-sm text-label-sm text-on-surface-variant">Light</span></button>
-                  <button data-theme-choice="dark" class="theme-btn flex flex-col items-center gap-sm p-4 border border-outline-variant bg-surface rounded-xl transition-all"><div class="w-full h-20 rounded-lg border border-outline-variant flex items-center justify-center" style="background:#14111a"><span class="material-symbols-outlined" style="color:#debaea">dark_mode</span></div><span class="font-label-sm text-label-sm text-on-surface-variant">Dark</span></button>
-                  <button data-theme-choice="system" class="theme-btn flex flex-col items-center gap-sm p-4 border border-outline-variant bg-surface rounded-xl transition-all"><div class="w-full h-20 rounded-lg border border-outline-variant flex items-center justify-center" style="background:linear-gradient(90deg,#ffffff 50%,#14111a 50%)"><span class="material-symbols-outlined text-on-surface-variant">devices</span></div><span class="font-label-sm text-label-sm text-on-surface-variant">System</span></button>
+                <p id="lbl-theme" data-i18n="settings.theme_mode" class="font-label-md text-label-md text-on-surface block mb-md">Theme Mode</p>
+                <div class="grid grid-cols-3 gap-sm sm:gap-md" role="group" aria-labelledby="lbl-theme">
+                  <button type="button" aria-pressed="false" data-theme-choice="light" class="theme-btn flex flex-col items-center gap-sm p-4 border border-outline-variant bg-surface rounded-xl transition-all"><div class="w-full h-20 rounded-lg border border-outline-variant flex items-center justify-center" style="background:#ffffff"><span class="material-symbols-outlined" aria-hidden="true" style="color:#6e517a">light_mode</span></div><span data-i18n="settings.light" class="font-label-sm text-label-sm text-on-surface-variant">Light</span></button>
+                  <button type="button" aria-pressed="false" data-theme-choice="dark" class="theme-btn flex flex-col items-center gap-sm p-4 border border-outline-variant bg-surface rounded-xl transition-all"><div class="w-full h-20 rounded-lg border border-outline-variant flex items-center justify-center" style="background:#14111a"><span class="material-symbols-outlined" aria-hidden="true" style="color:#debaea">dark_mode</span></div><span data-i18n="settings.dark" class="font-label-sm text-label-sm text-on-surface-variant">Dark</span></button>
+                  <button type="button" aria-pressed="false" data-theme-choice="system" class="theme-btn flex flex-col items-center gap-sm p-4 border border-outline-variant bg-surface rounded-xl transition-all"><div class="w-full h-20 rounded-lg border border-outline-variant flex items-center justify-center" style="background:linear-gradient(90deg,#ffffff 50%,#14111a 50%)"><span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">devices</span></div><span data-i18n="settings.system" class="font-label-sm text-label-sm text-on-surface-variant">System</span></button>
                 </div>
               </div>
               <div class="flex items-center justify-between flex-wrap gap-md">
-                <div><label class="font-label-md text-label-md text-on-surface block">Accent Color</label><p class="font-body-sm text-body-sm text-on-surface-variant">Choose a highlight color for the interface.</p></div>
-                <div class="flex gap-3">
-                  <button data-accent-choice="amethyst" aria-label="Amethyst accent" class="accent-swatch w-7 h-7 rounded-full transition-all" style="background:#6e517a"></button>
-                  <button data-accent-choice="plum" aria-label="Plum accent" class="accent-swatch w-7 h-7 rounded-full transition-all" style="background:#886994"></button>
-                  <button data-accent-choice="violet" aria-label="Violet accent" class="accent-swatch w-7 h-7 rounded-full transition-all" style="background:#6c5376"></button>
-                  <button data-accent-choice="soft" aria-label="Soft accent" class="accent-swatch w-7 h-7 rounded-full transition-all" style="background:#8a6d97"></button>
+                <div><p id="lbl-accent" data-i18n="settings.accent_color" class="font-label-md text-label-md text-on-surface block">Accent Color</p><p data-i18n="settings.choose_a_highlight_color_for_the" class="font-body-sm text-body-sm text-on-surface-variant">Choose a highlight color for the interface.</p></div>
+                <div class="flex gap-2" role="group" aria-labelledby="lbl-accent">
+                  <button data-i18n-attr="aria-label:settings.amethyst_accent" data-accent-choice="amethyst" aria-label="Amethyst accent" type="button" aria-pressed="false" class="accent-swatch w-8 h-8 m-1 rounded-full transition-all" style="background:#6e517a"></button>
+                  <button data-i18n-attr="aria-label:settings.plum_accent" data-accent-choice="plum" aria-label="Plum accent" type="button" aria-pressed="false" class="accent-swatch w-8 h-8 m-1 rounded-full transition-all" style="background:#886994"></button>
+                  <button data-i18n-attr="aria-label:settings.violet_accent" data-accent-choice="violet" aria-label="Violet accent" type="button" aria-pressed="false" class="accent-swatch w-8 h-8 m-1 rounded-full transition-all" style="background:#6c5376"></button>
+                  <button data-i18n-attr="aria-label:settings.soft_accent" data-accent-choice="soft" aria-label="Soft accent" type="button" aria-pressed="false" class="accent-swatch w-8 h-8 m-1 rounded-full transition-all" style="background:#8a6d97"></button>
                 </div>
               </div>
-              <div class="flex items-center justify-between pt-md border-t border-outline-variant">
-                <div><label class="font-label-md text-label-md text-on-surface block" id="lbl-compact">Compact Interface</label><p class="font-body-sm text-body-sm text-on-surface-variant">Reduce padding to show more content at once.</p></div>
-                <button id="toggle-compact" role="switch" aria-labelledby="lbl-compact" class="toggle relative inline-flex h-6 w-11 items-center rounded-full bg-surface-container-high transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40"><span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1"></span></button>
+              <div class="flex items-center justify-between gap-md pt-md border-t border-outline-variant">
+                <div class="min-w-0"><label data-i18n="settings.compact_interface" class="font-label-md text-label-md text-on-surface block" id="lbl-compact">Compact Interface</label><p data-i18n="settings.reduce_padding_to_show_more_content" class="font-body-sm text-body-sm text-on-surface-variant">Reduce padding to show more content at once.</p></div>
+                <button id="toggle-compact" role="switch" aria-labelledby="lbl-compact" class="toggle relative inline-flex flex-none h-6 w-11 items-center rounded-full bg-surface-container-high transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40"><span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1"></span></button>
               </div>
             </div>
           </section>
         </div>
 
         <!-- Language -->
-        <div data-panel="language" class="hidden space-y-lg">
+        <div data-panel="language" role="tabpanel" id="panel-language" aria-labelledby="tab-language" class="hidden space-y-lg">
           <section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
-            <div class="p-lg border-b border-outline-variant"><h3 class="font-headline-md text-headline-md text-primary">Language &amp; Region</h3></div>
+            <div class="p-lg border-b border-outline-variant"><h3 data-i18n="settings.language_region" class="font-headline-md text-headline-md text-primary">Language &amp; Region</h3></div>
             <div class="p-lg"><div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
-              <div><label class="font-label-md text-label-md text-on-surface block mb-2" for="sel-language">Display Language</label><select id="sel-language" class="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 font-body-sm text-body-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none"><option>English (US)</option><option>English (UK)</option><option>French</option><option>German</option><option>Spanish</option><option>Japanese</option></select></div>
-              <div><label class="font-label-md text-label-md text-on-surface block mb-2" for="sel-timezone">Timezone</label><select id="sel-timezone" class="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 font-body-sm text-body-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none"><option>(GMT-08:00) Pacific Time</option><option>(GMT+00:00) London</option><option>(GMT+01:00) Paris</option><option>(GMT+03:00) Riyadh</option><option>(GMT+09:00) Tokyo</option></select></div>
+              <div><label data-i18n="settings.display_language" class="font-label-md text-label-md text-on-surface block mb-2" for="sel-language">Display Language</label><select id="sel-language" data-i18n-skip class="w-full bg-surface border border-outline-variant rounded-lg px-3 py-2 font-body-sm text-body-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none"><option value="English (US)" lang="en-US">English (US)</option><option value="English (UK)" lang="en-GB">English (UK)</option><option value="Arabic" lang="ar" dir="rtl">العربية</option><option value="French" lang="fr">Français</option><option value="German" lang="de">Deutsch</option><option value="Spanish" lang="es">Español</option><option value="Turkish" lang="tr">Türkçe</option><option value="Japanese" lang="ja">日本語</option></select></div>
+              <p data-i18n="settings.language_hint" class="font-body-sm text-body-sm text-on-surface-variant md:pt-8">You can also switch languages from the translate button at the top of every page.</p>
             </div></div>
           </section>
         </div>
 
-        <!-- Notifications -->
-        <div data-panel="notifications" class="hidden space-y-lg">
-          <section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
-            <div class="p-lg border-b border-outline-variant"><h3 class="font-headline-md text-headline-md text-primary">Notifications</h3></div>
-            <div class="divide-y divide-outline-variant">
-              <div class="p-lg flex items-center justify-between"><div><label class="font-label-md text-label-md text-on-surface block" id="lbl-email">Email Updates</label><p class="font-body-sm text-body-sm text-on-surface-variant">Receive weekly summaries of your workspace activity.</p></div><button id="toggle-email" role="switch" aria-labelledby="lbl-email" class="toggle relative inline-flex h-6 w-11 items-center rounded-full bg-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40"><span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6"></span></button></div>
-              <div class="p-lg flex items-center justify-between"><div><label class="font-label-md text-label-md text-on-surface block" id="lbl-ai">AI Suggestions</label><p class="font-body-sm text-body-sm text-on-surface-variant">Get notified when AI synthesis is ready for your notes.</p></div><button id="toggle-ai" role="switch" aria-labelledby="lbl-ai" class="toggle relative inline-flex h-6 w-11 items-center rounded-full bg-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40"><span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6"></span></button></div>
-              <div class="p-lg flex items-center justify-between"><div><label class="font-label-md text-label-md text-on-surface block" id="lbl-security">Security Alerts</label><p class="font-body-sm text-body-sm text-on-surface-variant">Critical notifications about account access and safety.</p></div><button id="toggle-security" role="switch" aria-labelledby="lbl-security" class="toggle relative inline-flex h-6 w-11 items-center rounded-full bg-surface-container-high transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40"><span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1"></span></button></div>
-            </div>
-          </section>
-        </div>
-
         <!-- Privacy & Safety -->
-        <div data-panel="privacy" class="hidden space-y-lg">
+        <div data-panel="privacy" role="tabpanel" id="panel-privacy" aria-labelledby="tab-privacy" class="hidden space-y-lg">
           <section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
-            <div class="p-lg border-b border-outline-variant"><h3 class="font-headline-md text-headline-md text-primary">Privacy &amp; Safety</h3><p class="font-body-sm text-body-sm text-on-surface-variant">Control your session and how your workspace is protected.</p></div>
+            <div class="p-lg border-b border-outline-variant"><h3 data-i18n="settings.privacy_safety" class="font-headline-md text-headline-md text-primary">Privacy &amp; Safety</h3><p data-i18n="settings.how_your_notes_and_data_are" class="font-body-sm text-body-sm text-on-surface-variant">How your notes and data are stored and handled.</p></div>
             <div class="divide-y divide-outline-variant">
-              <div class="p-lg flex items-center justify-between flex-wrap gap-md"><div><label class="font-label-md text-label-md text-on-surface block">Signed in as</label><p id="privacy-email" class="font-body-sm text-body-sm text-on-surface-variant">&mdash;</p></div><a href="profile.html" class="px-4 py-2 bg-surface border border-outline-variant text-on-surface rounded-lg font-label-md text-label-md hover:bg-surface-container transition-colors">Manage account</a></div>
-              <div class="p-lg flex items-center justify-between"><div><label class="font-label-md text-label-md text-on-surface block" id="lbl-analytics">Usage Analytics</label><p class="font-body-sm text-body-sm text-on-surface-variant">Share anonymous usage data to help improve Rawabi.</p></div><button id="toggle-analytics" role="switch" aria-labelledby="lbl-analytics" class="toggle relative inline-flex h-6 w-11 items-center rounded-full bg-surface-container-high transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40"><span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1"></span></button></div>
-              <div class="p-lg flex items-center justify-between flex-wrap gap-md"><div><label class="font-label-md text-label-md text-on-surface block">Privacy Policy</label><p class="font-body-sm text-body-sm text-on-surface-variant">Read how your notes and data are handled.</p></div><a href="legal.html#privacy" class="px-4 py-2 bg-surface border border-outline-variant text-on-surface rounded-lg font-label-md text-label-md hover:bg-surface-container transition-colors">Read policy</a></div>
-              <div class="p-lg flex items-center justify-between flex-wrap gap-md"><div><label class="font-label-md text-label-md text-error block">Sign out everywhere</label><p class="font-body-sm text-body-sm text-on-surface-variant">End this session and return to the sign-in screen.</p></div><button id="signout-all" class="px-4 py-2 bg-error text-on-error rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Sign out</button></div>
+              <div class="p-lg flex items-start gap-md"><span class="material-symbols-outlined text-primary" aria-hidden="true">lock</span><div><p data-i18n="settings.stored_only_in_this_browser" class="font-label-md text-label-md text-on-surface">Stored only in this browser</p><p data-i18n="settings.rawabi_notes_has_no_accounts_and" class="font-body-sm text-body-sm text-on-surface-variant">Rawabi Notes has no accounts and no cloud sync. Your notes stay in this browser profile until you clear them. Text is sent to Claude only when you use an AI feature.</p></div></div>
+              <div class="p-lg flex items-center justify-between flex-wrap gap-md"><div><label data-i18n="common.privacy_policy" class="font-label-md text-label-md text-on-surface block">Privacy Policy</label><p data-i18n="settings.read_how_your_notes_and_data" class="font-body-sm text-body-sm text-on-surface-variant">Read how your notes and data are handled.</p></div><a data-i18n="settings.read_policy" href="legal.html#privacy" class="px-4 py-2 bg-surface border border-outline-variant text-on-surface rounded-lg font-label-md text-label-md hover:bg-surface-container transition-colors">Read policy</a></div>
             </div>
           </section>
         </div>
 
         <!-- Data & Storage -->
-        <div data-panel="data" class="hidden space-y-lg">
+        <div data-panel="data" role="tabpanel" id="panel-data" aria-labelledby="tab-data" class="hidden space-y-lg">
           <section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
-            <div class="p-lg border-b border-outline-variant"><h3 class="font-headline-md text-headline-md text-primary">Data &amp; Storage</h3><p class="font-body-sm text-body-sm text-on-surface-variant">Your workspace lives in this browser. Back it up or move it.</p></div>
+            <div class="p-lg border-b border-outline-variant"><h3 data-i18n="settings.data_storage" class="font-headline-md text-headline-md text-primary">Data &amp; Storage</h3><p data-i18n="settings.your_workspace_lives_in_this_browser" class="font-body-sm text-body-sm text-on-surface-variant">Your workspace lives in this browser. Back it up or move it.</p></div>
             <div class="p-lg space-y-lg">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
-                <div class="p-md rounded-xl border border-outline-variant text-center"><p class="font-display text-headline-lg text-primary" id="data-notes">0</p><p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Notes</p></div>
-                <div class="p-md rounded-xl border border-outline-variant text-center"><p class="font-display text-headline-lg text-primary" id="data-cats">0</p><p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Categories</p></div>
-                <div class="p-md rounded-xl border border-outline-variant text-center"><p class="font-display text-headline-lg text-primary" id="data-size">0 KB</p><p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Stored</p></div>
+                <div class="p-md rounded-xl border border-outline-variant text-center"><p class="font-display text-headline-lg text-primary" id="data-notes">0</p><p data-i18n="settings.notes" class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Notes</p></div>
+                <div class="p-md rounded-xl border border-outline-variant text-center"><p class="font-display text-headline-lg text-primary" id="data-cats">0</p><p data-i18n="common.categories" class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Categories</p></div>
+                <div class="p-md rounded-xl border border-outline-variant text-center"><p class="font-display text-headline-lg text-primary" id="data-size" data-i18n-skip>0 KB</p><p data-i18n="settings.stored" class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Stored</p></div>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
-                <button id="data-export" class="text-left p-md rounded-xl border border-outline-variant hover:bg-surface-container-low transition-colors flex items-start gap-md"><div class="p-2 bg-surface-container rounded-lg"><span class="material-symbols-outlined text-on-surface-variant">download</span></div><div><h4 class="font-label-md text-label-md font-bold text-on-surface">Export data</h4><p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Download notes &amp; categories as JSON.</p></div></button>
-                <button id="data-import" class="text-left p-md rounded-xl border border-outline-variant hover:bg-surface-container-low transition-colors flex items-start gap-md"><div class="p-2 bg-surface-container rounded-lg"><span class="material-symbols-outlined text-on-surface-variant">upload</span></div><div><h4 class="font-label-md text-label-md font-bold text-on-surface">Import data</h4><p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Restore from a previous export.</p></div></button>
+                <button id="data-export" class="text-start p-md rounded-xl border border-outline-variant hover:bg-surface-container-low transition-colors flex items-start gap-md"><div class="p-2 bg-surface-container rounded-lg"><span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">download</span></div><div><span data-i18n="settings.export_data" class="block font-label-md text-label-md font-bold text-on-surface">Export data</span><span data-i18n="settings.download_notes_categories_as_json" class="block font-body-sm text-body-sm text-on-surface-variant mt-1">Download notes &amp; categories as JSON.</span></div></button>
+                <button id="data-import" class="text-start p-md rounded-xl border border-outline-variant hover:bg-surface-container-low transition-colors flex items-start gap-md"><div class="p-2 bg-surface-container rounded-lg"><span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">upload</span></div><div><span data-i18n="settings.import_data" class="block font-label-md text-label-md font-bold text-on-surface">Import data</span><span data-i18n="settings.restore_from_a_previous_export" class="block font-body-sm text-body-sm text-on-surface-variant mt-1">Restore from a previous export.</span></div></button>
               </div>
               <input id="import-file" type="file" accept="application/json" class="hidden"/>
-              <button id="data-clear" class="w-full text-left p-md rounded-xl border border-error/20 hover:bg-error/5 transition-colors flex items-start gap-md"><div class="p-2 bg-error/10 rounded-lg"><span class="material-symbols-outlined text-error">delete_sweep</span></div><div><h4 class="font-label-md text-label-md font-bold text-error">Clear all notes</h4><p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Permanently remove every note and category from this browser.</p></div></button>
+              <button id="data-clear" class="w-full text-start p-md rounded-xl border border-error/20 hover:bg-error/5 transition-colors flex items-start gap-md"><div class="p-2 bg-error/10 rounded-lg"><span class="material-symbols-outlined text-error" aria-hidden="true">delete_sweep</span></div><div><span data-i18n="settings.clear_all_notes" class="block font-label-md text-label-md font-bold text-error">Clear all notes</span><span data-i18n="settings.permanently_remove_every_note_and_category" class="block font-body-sm text-body-sm text-on-surface-variant mt-1">Permanently remove every note and category from this browser.</span></div></button>
             </div>
           </section>
         </div>
@@ -126,25 +116,27 @@ html[data-theme="dark"] .glass-card{background:linear-gradient(135deg,rgba(106,7
         <section class="glass-card rounded-2xl p-xl overflow-hidden relative">
           <div class="relative z-10 flex flex-col md:flex-row gap-lg items-center">
             <div class="flex-grow">
-              <div class="inline-flex items-center gap-2 bg-primary-container/10 px-3 py-1 rounded-full mb-md"><span class="material-symbols-outlined text-[18px] text-primary">auto_awesome</span><span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">AI Integration</span></div>
-              <h3 class="font-headline-md text-headline-md text-primary mb-sm">Proactive Intelligence</h3>
-              <p class="font-body-sm text-body-sm text-on-surface-variant max-w-md">Let Rawabi AI scan your documents to suggest tags, summaries, and cross-references automatically as you type.</p>
-              <div class="mt-lg flex gap-md flex-wrap"><button id="configure-ai" class="bg-primary text-on-primary px-6 py-2 rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Configure AI</button><a href="legal.html#privacy" class="bg-white border border-outline-variant text-on-surface px-6 py-2 rounded-lg font-label-md text-label-md hover:bg-surface-container-low transition-colors inline-flex items-center">Read Privacy Policy</a></div>
+              <div class="inline-flex items-center gap-2 bg-primary-container/10 px-3 py-1 rounded-full mb-md"><span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">auto_awesome</span><span data-i18n="settings.ai_integration" class="font-label-sm text-label-sm text-primary uppercase tracking-wider">AI Integration</span></div>
+              <h3 data-i18n="settings.claude_powered_assistant" class="font-headline-md text-headline-md text-primary mb-sm">Claude-powered assistant</h3>
+              <p data-i18n="settings.the_rawabi_notes_assistant_uses_claude" class="font-body-sm text-body-sm text-on-surface-variant max-w-md">The Rawabi Notes assistant uses Claude by Anthropic to chat about your notes, summarize them, suggest titles, tags and categories, and rewrite or organize content. Notes are sent to the AI only when you use an AI feature.</p>
+              <p id="ai-state" data-i18n-skip class="mt-md font-label-md text-label-md text-on-surface-variant flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">hourglass_empty</span> Checking AI connection…</p>
+              <div class="mt-lg flex gap-sm flex-wrap"><a data-i18n="settings.open_ai_assistant" id="configure-ai" href="ai-assistant.html" class="inline-flex items-center bg-primary text-on-primary px-6 py-2.5 rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Open AI Assistant</a><a data-i18n="settings.read_privacy_policy" href="legal.html#privacy" class="bg-white border border-outline-variant text-on-surface px-6 py-2.5 rounded-lg font-label-md text-label-md hover:bg-surface-container-low transition-colors inline-flex items-center">Read Privacy Policy</a></div>
             </div>
-            <div class="w-full md:w-48 h-48 rounded-xl bg-surface-container-highest flex items-center justify-center relative overflow-hidden"><span class="material-symbols-outlined text-primary text-[64px]">cognition</span></div>
+            <div class="hidden md:flex w-48 h-48 flex-none rounded-xl bg-surface-container-highest items-center justify-center relative overflow-hidden" aria-hidden="true"><span class="material-symbols-outlined text-primary text-[64px]" aria-hidden="true">cognition</span></div>
           </div>
         </section>
       </div>
     </div>
 
-    <footer class="mt-2xl pt-xl border-t border-outline-variant text-center"><p class="font-label-sm text-label-sm text-on-surface-variant">Rawabi Notes v2.4.1 &mdash; Your workspace is stored locally in this browser.</p></footer>
+    <footer class="mt-2xl pt-xl border-t border-outline-variant text-center"><p data-i18n="settings.rawabi_notes_v2_4_1_your" class="font-label-sm text-label-sm text-on-surface-variant">Rawabi Notes v2.4.1 &mdash; Your workspace is stored locally in this browser.</p></footer>
   </div>
 </main>
 
 <script src="js/api.js"></script>
+<script src="js/ai.js"></script>
 <script src="js/shell.js"></script>
 <script>
-  RawabiAuth.requireAuth();
+  const I = RawabiI18n, t = I.t;
 
   /* ------------------------------- Tabs -------------------------------- */
   const tabs = document.querySelectorAll('.tab-btn');
@@ -156,12 +148,23 @@ html[data-theme="dark"] .glass-card{background:linear-gradient(135deg,rgba(106,7
       t.classList.toggle('text-primary', on);
       t.classList.toggle('font-semibold', on);
       t.classList.toggle('text-on-surface-variant', !on);
-      t.setAttribute('aria-current', on ? 'page' : 'false');
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
     });
     panels.forEach(p => p.classList.toggle('hidden', p.dataset.panel !== name));
     try { localStorage.setItem('rawabi_settings_tab', name); } catch (_) {}
   }
   tabs.forEach(t => t.addEventListener('click', () => activateTab(t.dataset.tab)));
+  // Arrow keys move between tabs (Right/Left are mirrored in RTL).
+  document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
+    const list = [...tabs], i = list.indexOf(document.activeElement);
+    if (i < 0) return;
+    const rtl = document.documentElement.dir === 'rtl';
+    const next = { ArrowDown: 1, ArrowUp: -1, ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
+    let j = next != null ? (i + next + list.length) % list.length : e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : -1;
+    if (j < 0) return;
+    e.preventDefault(); list[j].focus(); activateTab(list[j].dataset.tab);
+  });
 
   /* ---------------------------- Toggle helper -------------------------- */
   function setToggle(btn, on) {
@@ -184,18 +187,18 @@ html[data-theme="dark"] .glass-card{background:linear-gradient(135deg,rgba(106,7
   const themeBtns = document.querySelectorAll('.theme-btn');
   function reflectTheme() {
     const cur = RawabiTheme.getTheme();
-    themeBtns.forEach(b => b.classList.toggle('selected', b.dataset.themeChoice === cur));
+    themeBtns.forEach(b => { const on = b.dataset.themeChoice === cur; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', String(on)); });
   }
   themeBtns.forEach(b => b.addEventListener('click', () => {
     RawabiTheme.setTheme(b.dataset.themeChoice); reflectTheme();
-    RawabiShell.toast('Theme set to ' + b.dataset.themeChoice);
+    RawabiShell.toast(t('settings.toast_theme', { theme: t('settings.' + b.dataset.themeChoice) }));
   }));
 
   /* ------------------------------ Accent ------------------------------- */
   const accentBtns = document.querySelectorAll('.accent-swatch');
   function reflectAccent() {
     const cur = RawabiTheme.getAccent();
-    accentBtns.forEach(b => b.classList.toggle('selected', b.dataset.accentChoice === cur));
+    accentBtns.forEach(b => { const on = b.dataset.accentChoice === cur; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', String(on)); });
   }
   accentBtns.forEach(b => b.addEventListener('click', () => { RawabiTheme.setAccent(b.dataset.accentChoice); reflectAccent(); }));
 
@@ -208,44 +211,31 @@ html[data-theme="dark"] .glass-card{background:linear-gradient(135deg,rgba(106,7
     setToggle(compactBtn, on);
   });
 
-  /* ------------------------- Notification toggles ---------------------- */
-  const notif = { email: 'toggle-email', ai: 'toggle-ai', security: 'toggle-security', analytics: 'toggle-analytics' };
-  Object.entries(notif).forEach(([key, id]) => {
-    const btn = document.getElementById(id);
-    setToggle(btn, !!settings[key]);
-    btn.addEventListener('click', () => {
-      settings[key] = !settings[key];
-      setToggle(btn, settings[key]);
-      writeSettings(settings);
-    });
-  });
 
   /* ----------------------------- Selects ------------------------------- */
   const lang = document.getElementById('sel-language');
-  const tz = document.getElementById('sel-timezone');
-  lang.value = settings.language; tz.value = settings.timezone;
-  lang.addEventListener('change', () => { settings.language = lang.value; writeSettings(settings); RawabiShell.toast('Language preference saved'); });
-  tz.addEventListener('change', () => { settings.timezone = tz.value; writeSettings(settings); RawabiShell.toast('Timezone saved'); });
+  lang.value = settings.language;
+  // Language is owned by RawabiI18n (shared with the top-bar language menu).
+  lang.value = I.language();
+  lang.addEventListener('change', () => { I.setLanguage(lang.value); });
+  window.addEventListener('rawabi:language', () => { lang.value = I.language(); RawabiShell.toast(t('settings.toast_language')); });
 
   /* --------------------------- Privacy actions ------------------------- */
-  const u = RawabiAuth.currentUser() || {};
-  document.getElementById('privacy-email').textContent = u.email || 'Not signed in';
-  document.getElementById('signout-all').addEventListener('click', () => { RawabiAuth.logout(); location.href = 'login.html'; });
 
   /* -------------------------- Data & storage --------------------------- */
   async function refreshDataStats() {
     const [notes, cats] = await Promise.all([RawabiApi.notes.list(), RawabiApi.categories.list()]);
-    document.getElementById('data-notes').textContent = notes.length;
-    document.getElementById('data-cats').textContent = cats.length;
+    document.getElementById('data-notes').textContent = I.num(notes.length);
+    document.getElementById('data-cats').textContent = I.num(cats.length);
     let bytes = 0;
     try { Object.keys(localStorage).filter(k => k.startsWith('rawabi_')).forEach(k => bytes += (localStorage.getItem(k) || '').length); } catch (_) {}
-    document.getElementById('data-size').textContent = (bytes / 1024).toFixed(1) + ' KB';
+    document.getElementById('data-size').textContent = new Intl.NumberFormat(I.locale(), { style: 'unit', unit: 'kilobyte', maximumFractionDigits: 1 }).format(bytes / 1024);
   }
   document.getElementById('data-export').addEventListener('click', async () => {
     const data = { notes: await RawabiApi.notes.list(), categories: await RawabiApi.categories.list(), exportedAt: new Date().toISOString() };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rawabi-notes-export.json'; a.click();
-    RawabiShell.toast('Export downloaded');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rawabi-notes-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    RawabiShell.toast(t('settings.toast_exported'));
   });
   const importFile = document.getElementById('import-file');
   document.getElementById('data-import').addEventListener('click', () => importFile.click());
@@ -255,27 +245,100 @@ html[data-theme="dark"] .glass-card{background:linear-gradient(135deg,rgba(106,7
     reader.onload = async () => {
       try {
         const data = JSON.parse(reader.result);
-        if (Array.isArray(data.notes)) await RawabiApi.notes.saveAll(data.notes);
-        if (Array.isArray(data.categories)) await RawabiApi.categories.saveAll(data.categories.map(c => ({ id: c.id, name: c.name, description: c.description || '' })));
-        RawabiShell.toast('Workspace imported'); refreshDataStats();
-      } catch (_) { RawabiShell.toast('That file could not be read', 'error'); }
+        const hasNotes = Array.isArray(data.notes), hasCats = Array.isArray(data.categories);
+        if (!hasNotes && !hasCats) throw new Error('not an export');
+        const s = (v, max) => (typeof v === 'string' ? v : v == null ? '' : String(v)).slice(0, max);
+        const notes = hasNotes ? data.notes.filter(n => n && typeof n === 'object').map((n, i) => ({
+          id: s(n.id, 64) || (Date.now().toString(36) + i),
+          title: s(n.title, 300) || t('common.untitled'),
+          content: s(n.content, 200000),
+          html: s(n.html, 400000),
+          category: s(n.category, 100),
+          tags: Array.isArray(n.tags) ? n.tags.map(t => s(t, 50)).filter(Boolean) : [],
+          pinned: !!n.pinned, favorite: !!n.favorite,
+          createdAt: s(n.createdAt, 40), updatedAt: s(n.updatedAt, 40),
+        })) : null;
+        // Every note gets a unique id (a file may repeat one; editing or deleting
+        // one note must never affect another), and category names are unique.
+        if (notes) { const seen = new Set(); notes.forEach((n, i) => { if (!n.id || n.id === '[object Object]' || seen.has(n.id)) n.id = 'i' + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 6); seen.add(n.id); }); }
+        const catNames = new Set();
+        const cats = hasCats ? data.categories.filter(c => c && c.name && typeof c.name === 'string').map((c, i) => ({ id: s(c.id, 64) || ('c' + Date.now().toString(36) + i), name: s(c.name, 60).trim(), description: s(c.description, 300) }))
+          .filter((c) => c.name && !catNames.has(c.name.toLocaleLowerCase()) && catNames.add(c.name.toLocaleLowerCase())) : null;
+        const kind = notes && cats ? 'both' : notes ? 'notes' : 'cats';
+        const vars = { notes: notes ? notes.length : 0, cats: cats ? cats.length : 0 };
+        importFile.value = '';
+        const mode = await RawabiShell.dialog({
+          title: t('settings.import_data'),
+          message: t('settings.import_choice', vars),
+          actions: [
+            { label: t('common.cancel'), value: null },
+            { label: t('settings.import_replace'), value: 'replace' },
+            { label: t('settings.import_merge'), value: 'merge', primary: true },
+          ],
+        });
+        if (!mode) return;
+        const before = { notes: await RawabiApi.notes.list(), cats: (await RawabiApi.categories.list()).map(({ count, ...c }) => c) };
+        if (mode === 'merge') {
+          // Add what's new; a note with the same id is only replaced by a newer copy.
+          let added = 0, updated = 0;
+          const merged = before.notes.slice();
+          (notes || []).forEach(n => {
+            const i = merged.findIndex(m => String(m.id) === String(n.id));
+            if (i < 0) { merged.push(n); added++; }
+            else if ((n.updatedAt || '') > (merged[i].updatedAt || '')) { merged[i] = n; updated++; }
+          });
+          const names = new Set(before.cats.map(c => c.name.toLocaleLowerCase()));
+          const mergedCats = before.cats.slice();
+          (cats || []).forEach(c => { if (!names.has(c.name.toLocaleLowerCase())) { names.add(c.name.toLocaleLowerCase()); mergedCats.push(c); } });
+          await RawabiApi.notes.saveAll(merged);
+          await RawabiApi.categories.saveAll(mergedCats);
+          RawabiShell.toast(t('settings.toast_merged', { added, updated, cats: mergedCats.length - before.cats.length }));
+        } else {
+          if (notes) await RawabiApi.notes.saveAll(notes);
+          if (cats) await RawabiApi.categories.saveAll(cats);
+          RawabiShell.toast(t('settings.toast_imported_' + kind, vars), undefined, { label: t('common.undo'), onClick: () => restore(before) });
+        }
+        refreshDataStats();
+      } catch (_) { RawabiShell.toast(t('settings.err_import'), 'error'); }
       importFile.value = '';
     };
     reader.readAsText(file);
   });
+  async function restore(snap) {
+    await RawabiApi.notes.saveAll(snap.notes);
+    await RawabiApi.categories.saveAll(snap.cats);
+    refreshDataStats(); RawabiShell.toast(t('settings.toast_data_restored'));
+  }
   document.getElementById('data-clear').addEventListener('click', async () => {
-    if (!confirm('Permanently remove every note and category from this browser?')) return;
+    const ok = await RawabiShell.confirm(t('settings.confirm_clear'), { title: t('settings.clear_all_notes'), confirmLabel: t('settings.clear_all_notes'), danger: true });
+    if (!ok) return;
+    const before = { notes: await RawabiApi.notes.list(), cats: (await RawabiApi.categories.list()).map(({ count, ...c }) => c) };
     await RawabiApi.notes.saveAll([]);
     await RawabiApi.categories.saveAll([]);
-    RawabiShell.toast('All notes cleared'); refreshDataStats();
+    RawabiShell.toast(t('settings.toast_cleared'), undefined, { label: t('common.undo'), onClick: () => restore(before) });
+    refreshDataStats();
   });
 
   /* ----------------------------- AI card ------------------------------- */
-  document.getElementById('configure-ai').addEventListener('click', () => {
-    activateTab('notifications');
-    document.querySelector('[data-panel="notifications"]').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    RawabiShell.toast('Manage AI suggestions here');
-  });
+  let aiStatus = null;
+  function renderAiState() {
+    const el = document.getElementById('ai-state');
+    const s = aiStatus;
+    const [icon, cls, text] = !s
+      ? ['hourglass_empty', '', t('settings.ai_checking')]
+      : s.reachable && s.verified
+        ? ['check_circle', 'text-primary', t('settings.ai_connected') + (s.model ? ' · ' + s.model : '')]
+        : !s.reachable
+          ? ['cloud_off', 'text-error', t('settings.ai_unreachable')]
+          : !s.configured
+            ? ['warning', 'text-error', t(s.error === 'placeholder_key' ? 'settings.ai_placeholder' : 'settings.ai_not_configured')]
+            : ['error', 'text-error', t('settings.ai_unavailable', { reason: RawabiAI.errorMessage(s.error) })];
+    el.innerHTML = `<span class="material-symbols-outlined text-[18px] ${cls}" aria-hidden="true">${icon}</span><span></span>`;
+    el.lastChild.textContent = text;
+  }
+  renderAiState();
+  RawabiAI.status().then((s) => { aiStatus = s; renderAiState(); });
+  window.addEventListener('rawabi:language', () => { renderAiState(); refreshDataStats(); });
 
   /* ------------------------------ Init --------------------------------- */
   reflectTheme(); reflectAccent(); refreshDataStats();

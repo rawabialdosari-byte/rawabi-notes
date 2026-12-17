@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html data-i18n-title="editor.editor" class="light" lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -9,6 +9,11 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="js/tailwind.config.js"></script>
 <script src="js/theme.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/brand.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600&family=Alexandria:wght@300..700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <link href="css/styles.css" rel="stylesheet"/>
 <style>.editor-content:empty:before{content:attr(placeholder);color:#73787c;font-style:italic;}</style>
 </head>
@@ -16,156 +21,360 @@
 <div id="app-shell" data-active="all-notes" data-title="Editor"></div>
 
 <main class="app-main">
-  <div class="flex justify-center xl:pr-80">
-    <div class="max-w-[800px] w-full px-xl py-2xl">
+  <div class="flex justify-center xl:pe-80">
+    <div class="max-w-[800px] w-full px-md md:px-xl py-xl md:py-2xl">
       <div class="flex items-center justify-between mb-lg">
-        <a href="all-notes.html" class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md">
-          <span class="material-symbols-outlined text-[20px]">arrow_back</span> Back to notes
+        <a href="all-notes.html" class="flex items-center gap-2 py-2 -my-2 text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md">
+          <span class="material-symbols-outlined text-[20px] rw-flip-rtl" aria-hidden="true">arrow_back</span> <span data-i18n="editor.back_to_notes">Back to notes</span>
         </a>
-        <button id="save-btn" class="px-lg py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 active:scale-95 transition-all flex items-center gap-2">
-          <span class="material-symbols-outlined text-[18px]">check</span> Save
-        </button>
+        <div class="flex items-center gap-sm min-w-0">
+          <span id="save-state" data-i18n-skip class="hidden sm:inline-flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant whitespace-nowrap"></span>
+          <button type="button" id="delete-btn" class="hidden rw-iconbtn hover:!text-error" data-i18n-attr="title:notes.delete;aria-label:notes.delete"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span></button>
+          <button id="save-btn" class="px-lg py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 active:scale-95 transition-all flex items-center gap-2 disabled:opacity-60">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span> <span data-i18n="editor.save">Save</span>
+          </button>
+        </div>
       </div>
 
+      <p id="save-state-mobile" data-i18n-skip class="sm:hidden -mt-sm mb-sm font-label-sm text-label-sm text-on-surface-variant"></p>
       <div class="space-y-md mb-xl">
-        <input id="note-title" class="w-full bg-transparent border-none focus:ring-0 font-display text-display placeholder-surface-variant text-on-surface p-0 outline-none" placeholder="Note Title" type="text"/>
+        <input data-i18n-attr="placeholder:editor.note_title;aria-label:editor.note_title_2" id="note-title" dir="auto" aria-label="Note title" class="w-full bg-transparent border-none focus:ring-0 font-display text-display placeholder-outline/70 text-on-surface p-0 outline-none" placeholder="Note Title" maxlength="300" type="text"/>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-lg pt-md">
           <div class="flex flex-col gap-xs">
-            <label class="font-label-md text-label-md text-on-surface-variant">Category</label>
+            <label data-i18n="common.category" for="note-category" class="font-label-md text-label-md text-on-surface-variant">Category</label>
             <div class="relative">
               <select id="note-category" class="w-full bg-white border border-outline-variant rounded-lg px-md py-2 text-on-surface font-body-md appearance-none focus:border-primary focus:ring-1 focus:ring-primary/10 transition-all cursor-pointer outline-none">
-                <option value="">Select a category</option>
+                <option data-i18n="editor.select_a_category" value="">Select a category</option>
               </select>
-              <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant">expand_more</span>
+              <span class="material-symbols-outlined absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant" aria-hidden="true">expand_more</span>
             </div>
           </div>
           <div class="flex flex-col gap-xs">
-            <label class="font-label-md text-label-md text-on-surface-variant">Tags</label>
+            <label data-i18n="editor.tags" for="note-tags" class="font-label-md text-label-md text-on-surface-variant">Tags</label>
             <div class="flex items-center gap-sm bg-white border border-outline-variant rounded-lg px-md py-2 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/10 transition-all">
-              <span class="material-symbols-outlined text-on-surface-variant text-[20px]">sell</span>
-              <input id="note-tags" class="flex-grow bg-transparent border-none focus:ring-0 p-0 text-on-surface font-body-md outline-none" placeholder="Add tags (separate by comma)" type="text"/>
+              <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">sell</span>
+              <input data-i18n-attr="placeholder:editor.add_tags_separate_by_comma" id="note-tags" dir="auto" class="flex-grow bg-transparent border-none focus:ring-0 p-0 text-on-surface font-body-md outline-none" placeholder="Add tags (separate by comma)" type="text"/>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="sticky top-[80px] z-30 mb-md bg-white/80 backdrop-blur-md border border-outline-variant rounded-xl p-2 flex items-center gap-1 shadow-sm">
-        <button data-cmd="bold" class="fmt p-2 hover:bg-surface-container rounded-lg transition-colors text-on-surface-variant" title="Bold"><span class="material-symbols-outlined">format_bold</span></button>
-        <button data-cmd="italic" class="fmt p-2 hover:bg-surface-container rounded-lg transition-colors text-on-surface-variant" title="Italic"><span class="material-symbols-outlined">format_italic</span></button>
-        <button data-cmd="createLink" class="fmt p-2 hover:bg-surface-container rounded-lg transition-colors text-on-surface-variant" title="Link"><span class="material-symbols-outlined">link</span></button>
+      <div role="toolbar" data-i18n-attr="aria-label:editor.formatting" class="sticky top-[76px] z-30 mb-md bg-white/80 backdrop-blur-md border border-outline-variant rounded-xl p-2 flex flex-wrap items-center gap-1 shadow-sm">
+        <button data-i18n-attr="title:editor.bold" data-cmd="bold" class="fmt p-2 hover:bg-surface-container rounded-lg transition-colors text-on-surface-variant" title="Bold"><span class="material-symbols-outlined" aria-hidden="true">format_bold</span></button>
+        <button data-i18n-attr="title:editor.italic" data-cmd="italic" class="fmt p-2 hover:bg-surface-container rounded-lg transition-colors text-on-surface-variant" title="Italic"><span class="material-symbols-outlined" aria-hidden="true">format_italic</span></button>
+        <button data-i18n-attr="title:editor.link" data-cmd="createLink" class="fmt p-2 hover:bg-surface-container rounded-lg transition-colors text-on-surface-variant" title="Link"><span class="material-symbols-outlined" aria-hidden="true">link</span></button>
         <div class="w-[1px] h-6 bg-outline-variant mx-1"></div>
-        <button data-cmd="insertUnorderedList" class="fmt p-2 hover:bg-surface-container rounded-lg transition-colors text-on-surface-variant" title="List"><span class="material-symbols-outlined">format_list_bulleted</span></button>
-        <button data-cmd="insertOrderedList" class="fmt p-2 hover:bg-surface-container rounded-lg transition-colors text-on-surface-variant" title="Numbered List"><span class="material-symbols-outlined">format_list_numbered</span></button>
+        <button data-i18n-attr="title:editor.list" data-cmd="insertUnorderedList" class="fmt p-2 hover:bg-surface-container rounded-lg transition-colors text-on-surface-variant" title="List"><span class="material-symbols-outlined" aria-hidden="true">format_list_bulleted</span></button>
+        <button data-i18n-attr="title:editor.numbered_list" data-cmd="insertOrderedList" class="fmt p-2 hover:bg-surface-container rounded-lg transition-colors text-on-surface-variant" title="Numbered List"><span class="material-symbols-outlined" aria-hidden="true">format_list_numbered</span></button>
         <div class="w-[1px] h-6 bg-outline-variant mx-1"></div>
-        <button data-cmd="formatBlock" data-val="pre" class="fmt p-2 hover:bg-surface-container rounded-lg transition-colors text-on-surface-variant" title="Code Block"><span class="material-symbols-outlined">code</span></button>
+        <button data-i18n-attr="title:editor.code_block" data-cmd="formatBlock" data-val="pre" class="fmt p-2 hover:bg-surface-container rounded-lg transition-colors text-on-surface-variant" title="Code Block"><span class="material-symbols-outlined" aria-hidden="true">code</span></button>
         <div class="flex-grow"></div>
-        <button type="button" id="ai-refine" class="px-3 py-1.5 flex items-center gap-2 bg-tertiary-fixed text-on-tertiary-fixed rounded-lg font-medium text-label-md hover:bg-tertiary-fixed-dim transition-colors" title="Send this note to the AI Assistant">
-          <span class="material-symbols-outlined text-[18px]">auto_fix_high</span> AI Refine
+        <button data-i18n-attr="title:editor.save_and_open_this_note_in" type="button" id="ai-refine" class="px-3 py-1.5 flex items-center gap-2 bg-tertiary-fixed text-on-tertiary-fixed rounded-lg font-medium text-label-md hover:bg-tertiary-fixed-dim transition-colors" title="Save and open this note in the AI Assistant">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_fix_high</span> <span data-i18n="editor.ai_refine">AI Refine</span>
         </button>
       </div>
 
-      <div id="editor" class="editor-content min-h-[500px] font-body-lg text-body-lg text-on-surface leading-relaxed py-md focus:outline-none" contenteditable="true" placeholder="Start typing your thoughts..."></div>
+      <div data-i18n-attr="placeholder:editor.start_typing_your_thoughts;aria-label:editor.note_content" id="editor" dir="auto" class="editor-content min-h-[500px] font-body-lg text-body-lg text-on-surface leading-relaxed py-md focus:outline-none" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note content" placeholder="Start typing your thoughts..."></div>
     </div>
 
-    <aside class="hidden xl:block w-72 h-[calc(100vh-64px)] fixed right-0 top-16 p-xl border-l border-outline-variant bg-surface-container-lowest overflow-y-auto no-scrollbar">
-      <h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-lg">Note Insights</h3>
+    <aside class="hidden xl:block w-72 h-[calc(100vh-64px)] fixed end-0 top-16 p-xl border-s border-outline-variant bg-surface-container-lowest overflow-y-auto no-scrollbar">
+      <h3 data-i18n="editor.note_insights" class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-lg">Note Insights</h3>
       <div class="space-y-xl">
         <div class="p-md rounded-xl bg-surface border border-outline-variant shadow-sm space-y-md">
-          <div class="flex items-center gap-2 text-tertiary"><span class="material-symbols-outlined">auto_awesome</span><span class="font-label-md font-bold">AI Summary</span></div>
-          <p class="font-body-sm text-body-sm text-on-surface-variant">Finish your first paragraph to generate a concise summary and suggested categories.</p>
+          <div class="flex items-center gap-2 text-tertiary"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span><span data-i18n="editor.ai_insights" class="font-label-md font-bold">AI Insights</span></div>
+          <div class="flex flex-wrap gap-xs" id="insight-actions">
+            <button data-i18n="common.summarize" data-ia="summarize" class="rw-chip-btn">Summarize</button>
+            <button data-i18n="editor.suggest_title" data-ia="title" class="rw-chip-btn">Suggest title</button>
+            <button data-i18n="editor.tags_category" data-ia="tags" class="rw-chip-btn">Tags &amp; category</button>
+          </div>
+          <div id="insight-out" data-i18n-skip class="prose font-body-sm text-body-sm text-on-surface-variant break-words" aria-live="polite">Write a few sentences, then let Claude summarize the note or suggest a title, tags and a category.</div>
         </div>
         <div class="space-y-md">
-          <div class="flex justify-between items-center text-on-surface-variant"><span class="font-body-sm text-body-sm">Words</span><span id="wc" class="font-label-md text-label-md">0</span></div>
-          <div class="flex justify-between items-center text-on-surface-variant"><span class="font-body-sm text-body-sm">Read Time</span><span id="rt" class="font-label-md text-label-md">0 min</span></div>
-          <div class="flex justify-between items-center text-on-surface-variant"><span class="font-body-sm text-body-sm">Last Saved</span><span id="ls" class="font-label-md text-label-md">Never</span></div>
+          <div class="flex justify-between items-center text-on-surface-variant"><span data-i18n="editor.words" class="font-body-sm text-body-sm">Words</span><span id="wc" class="font-label-md text-label-md">0</span></div>
+          <div class="flex justify-between items-center text-on-surface-variant"><span data-i18n="editor.read_time" class="font-body-sm text-body-sm">Read Time</span><span id="rt" data-i18n-skip class="font-label-md text-label-md">0 min</span></div>
+          <div class="flex justify-between items-center text-on-surface-variant"><span data-i18n="editor.last_saved" class="font-body-sm text-body-sm">Last Saved</span><span id="ls" data-i18n-skip class="font-label-md text-label-md">Never</span></div>
         </div>
       </div>
     </aside>
   </div>
 </main>
 
+
 <script src="js/api.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/ai.js"></script>
 <script src="js/shell.js"></script>
 <script>
-  RawabiAuth.requireAuth();
+  const { esc, sanitizeHtml, markdown, copyText } = RawabiUtil;
+  const I = RawabiI18n, t = I.t;
+  let lastSaved = null;        // 'now' | stamp | null
+  let insightUsed = false;
   const params = new URLSearchParams(location.search);
-  const noteId = params.get('id');
+  let noteId = params.get('id');
   const titleEl = document.getElementById('note-title');
   const catEl = document.getElementById('note-category');
   const tagsEl = document.getElementById('note-tags');
   const editor = document.getElementById('editor');
+  const saveBtn = document.getElementById('save-btn');
+  let dirty = false, saving = false, saveState = 'idle', autoTimer = null;
+  const deleteBtn = document.getElementById('delete-btn');
 
-  document.querySelectorAll('.fmt').forEach(b => b.addEventListener('click', () => {
-    const cmd = b.dataset.cmd;
-    if (cmd === 'createLink') { const url = prompt('Enter URL'); if (url) document.execCommand(cmd, false, url); }
-    else document.execCommand(cmd, false, b.dataset.val || null);
-    editor.focus();
-  }));
+  /* ----------------------------- autosave ------------------------------- */
+  // Changes are saved automatically shortly after you stop typing; the status
+  // next to the Save button says where things stand. Save / Ctrl+S still work.
+  function setSaveState(s) {
+    saveState = s;
+    const label = s === 'saving' ? t('editor.saving') : s === 'saved' ? t('editor.all_changes_saved') : s === 'unsaved' ? t('editor.unsaved_changes') : s === 'error' ? t('editor.err_save') : '';
+    const icon = s === 'saving' ? 'progress_activity' : s === 'saved' ? 'cloud_done' : s === 'unsaved' ? 'edit' : s === 'error' ? 'error' : '';
+    [document.getElementById('save-state'), document.getElementById('save-state-mobile')].forEach((el) => {
+      el.innerHTML = icon ? '<span class="material-symbols-outlined text-[16px]' + (s === 'error' ? ' text-error' : '') + '" aria-hidden="true">' + icon + '</span><span></span>' : '';
+      if (icon) el.lastChild.textContent = label;
+    });
+  }
+  const hasContent = () => !!(titleEl.value.trim() || editor.innerText.trim());
+  const markDirty = () => {
+    dirty = true; setSaveState('unsaved');
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(() => { if (dirty && (noteId || hasContent())) save({ stay: true, silent: true }); }, 1200);
+  };
+  [titleEl, tagsEl].forEach((el) => el.addEventListener('input', markDirty));
+  catEl.addEventListener('change', markDirty);
+  editor.addEventListener('input', () => { markDirty(); updateStats(); });
+
+  // Save before leaving: in-app links wait for the save; tab switches flush it.
+  document.addEventListener('click', async (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || !dirty || a.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey || a.href.startsWith('javascript:')) return;
+    if (!noteId && !hasContent()) return;
+    e.preventDefault();
+    clearTimeout(autoTimer);
+    if (await save({ stay: true, silent: true })) location.href = a.href;
+  }, true);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && dirty && (noteId || hasContent())) { clearTimeout(autoTimer); save({ stay: true, silent: true }); }
+  });
+  // Last resort (closing the tab within a second of typing): ask the browser to warn.
+  window.addEventListener('beforeunload', (e) => { if (dirty && !saving && hasContent()) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------------------------- formatting ------------------------------ */
+  document.querySelectorAll('.fmt').forEach((b) => {
+    // Accessible name follows the (translated) tooltip key.
+    const k = (b.getAttribute('data-i18n-attr') || '').match(/title:([\w.]+)/);
+    if (k) { b.setAttribute('data-i18n-attr', b.getAttribute('data-i18n-attr') + ';aria-label:' + k[1]); b.setAttribute('aria-label', t(k[1])); }
+    b.addEventListener('mousedown', (e) => e.preventDefault()); // keep the editor selection
+    b.addEventListener('click', async () => {
+      const cmd = b.dataset.cmd;
+      if (cmd === 'createLink') {
+        const sel = getSelection();
+        const range = sel.rangeCount && editor.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+        let url = await RawabiShell.dialog({
+          title: t('editor.link'), input: { type: 'url', placeholder: 'https://', label: t('editor.prompt_link') },
+          actions: [{ label: t('common.cancel'), value: null }, { label: t('editor.insert_link'), value: true, primary: true }],
+        });
+        if (!url || !url.trim()) { editor.focus(); return; }
+        url = url.trim();
+        if (!/^(https?:|mailto:)/i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+        editor.focus();
+        const s2 = getSelection();
+        if (range) { s2.removeAllRanges(); s2.addRange(range); }
+        if (!range || range.collapsed) document.execCommand('insertHTML', false, '<a href="' + esc(url) + '">' + esc(url) + '</a>');
+        else document.execCommand(cmd, false, url);
+      } else { editor.focus(); document.execCommand(cmd, false, b.dataset.val || null); }
+      markDirty(); reflectFormatting();
+    });
+  });
+
+  const STATEFUL = ['bold', 'italic', 'insertUnorderedList', 'insertOrderedList'];
+  function reflectFormatting() {
+    const sel = getSelection();
+    const inside = sel.rangeCount && editor.contains(sel.anchorNode);
+    document.querySelectorAll('.fmt').forEach((b) => {
+      if (!STATEFUL.includes(b.dataset.cmd)) return;
+      let on = false;
+      try { on = !!(inside && document.queryCommandState(b.dataset.cmd)); } catch (_) {}
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('bg-surface-container-high', on);
+      b.classList.toggle('!text-primary', on);
+    });
+  }
+  document.addEventListener('selectionchange', reflectFormatting);
+
+  // Paste: keep basic formatting but strip scripts, styles and foreign markup.
+  editor.addEventListener('paste', (e) => {
+    const html = e.clipboardData && e.clipboardData.getData('text/html');
+    if (!html) return;
+    e.preventDefault();
+    document.execCommand('insertHTML', false, sanitizeHtml(html));
+  });
 
   function updateStats() {
     const text = editor.innerText.trim();
     const words = text ? text.split(/\s+/).length : 0;
-    document.getElementById('wc').textContent = words;
-    document.getElementById('rt').textContent = Math.max(1, Math.round(words / 200)) + ' min';
+    document.getElementById('wc').textContent = I.num(words);
+    document.getElementById('rt').textContent = t('editor.minutes', { count: words ? Math.max(1, Math.round(words / 200)) : 0 });
   }
-  editor.addEventListener('input', updateStats);
 
   async function loadCategories(selected) {
     const cats = await RawabiApi.categories.list();
-    catEl.innerHTML = '<option value="">Select a category</option>' +
-      cats.map(c => `<option ${selected===c.name?'selected':''}>${c.name}</option>`).join('');
+    const names = cats.map((c) => c.name);
+    // Keep a note's category visible even if that category was since deleted.
+    if (selected && !names.includes(selected)) names.push(selected);
+    catEl.innerHTML = '<option value="">' + esc(t('editor.select_a_category')) + '</option>' +
+      names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    catEl.value = selected || '';
   }
 
-  const parseTags = (s) => (s || '').split(',').map(t => t.trim()).filter(Boolean);
+  const parseTags = (s) => [...new Set((s || '').split(',').map((t) => t.trim().replace(/^#/, '')).filter(Boolean))];
 
-  async function save() {
+  async function save({ stay = false, silent = false } = {}) {
+    if (saving) return false;
+    clearTimeout(autoTimer);
+    const text = editor.innerText.trim();
+    if (!titleEl.value.trim() && !text && !(silent && noteId)) {
+      if (!silent) { RawabiShell.toast(t('editor.err_empty'), 'error'); titleEl.focus(); }
+      return false;
+    }
+    const html = sanitizeHtml(editor.innerHTML);
     const payload = {
-      title: titleEl.value.trim() || 'Untitled',
+      title: titleEl.value.trim() || t('common.untitled'),
       category: catEl.value,
       tags: parseTags(tagsEl.value),
-      content: editor.innerText.trim()
+      content: text,
+      html: html === esc(text) ? '' : html,
     };
-    const btn = document.getElementById('save-btn');
-    btn.disabled = true;
+    saving = true; saveBtn.disabled = true; setSaveState('saving');
     try {
       if (noteId) await RawabiApi.notes.update(noteId, payload);
-      else await RawabiApi.notes.create(payload);
-      document.getElementById('ls').textContent = 'Just now';
-      RawabiShell.toast('Note saved');
-      setTimeout(() => location.href = 'all-notes.html', 600);
-    } catch (e) { RawabiShell.toast(e.message, 'error'); btn.disabled = false; }
+      else {
+        const n = await RawabiApi.notes.create(payload);
+        noteId = n.id;
+        history.replaceState(null, '', 'create-note.html?id=' + encodeURIComponent(n.id));
+      }
+      dirty = false;
+      lastSaved = 'now'; renderLastSaved(); setSaveState('saved');
+      deleteBtn.classList.remove('hidden');
+      if (!silent) RawabiShell.toast(t('editor.toast_saved'));
+      if (!stay) { setTimeout(() => (location.href = 'all-notes.html'), 600); return true; }
+      saving = false; saveBtn.disabled = false;
+      return true;
+    } catch (e) {
+      RawabiShell.toast(e.message || t('editor.err_save'), 'error');
+      saving = false; saveBtn.disabled = false; setSaveState('error');
+      return false;
+    }
   }
-  document.getElementById('save-btn').addEventListener('click', save);
-
-  document.getElementById('ai-refine').addEventListener('click', () => {
-    const text = editor.innerText.trim();
-    if (!text) { RawabiShell.toast('Write something first, then refine with AI', 'error'); return; }
-    localStorage.setItem('rawabi_ai_input', text);
-    location.href = 'ai-assistant.html';
+  saveBtn.addEventListener('click', () => save());
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save({ stay: true }); }
   });
 
+  deleteBtn.addEventListener('click', async () => {
+    if (!noteId) return;
+    const ok = await RawabiShell.confirm(t('notes.the_note_will_be_removed_from'), { title: t('notes.delete_note'), confirmLabel: t('notes.delete'), danger: true });
+    if (!ok) return;
+    const removed = await RawabiApi.notes.get(noteId);
+    await RawabiApi.notes.remove(noteId);
+    dirty = false; clearTimeout(autoTimer);
+    try { if (removed) sessionStorage.setItem('rawabi_undo_note', JSON.stringify(removed)); } catch (_) {}
+    location.href = 'all-notes.html';
+  });
+
+  // AI Refine — save first (so nothing is lost), then open the note in the assistant.
+  document.getElementById('ai-refine').addEventListener('click', async () => {
+    if (!editor.innerText.trim()) { RawabiShell.toast(t('editor.err_refine_empty'), 'error'); return; }
+    if ((dirty || !noteId) && !(await save({ stay: true }))) return;
+    location.href = 'ai-assistant.html?note=' + encodeURIComponent(noteId);
+  });
+
+  /* ---------------------------- AI insights ----------------------------- */
+  const out = document.getElementById('insight-out');
+  const insightBtns = document.querySelectorAll('#insight-actions button');
+  async function insight(action) {
+    insightUsed = true;
+    const text = editor.innerText.trim();
+    if (text.split(/\s+/).filter(Boolean).length < 5) { out.textContent = t('editor.insights_need_more'); return; }
+    insightBtns.forEach((b) => (b.disabled = true));
+    out.innerHTML = '<span class="rw-typing" aria-hidden="true"><span></span><span></span><span></span></span> <span>' + esc(t('common.claude_thinking')) + '</span>';
+    try {
+      const res = await RawabiAI.run({ action, text, noteTitle: titleEl.value.trim(), onText: action === 'summarize' ? (t) => (out.innerHTML = markdown(t)) : null });
+      if (action === 'summarize') {
+        out.innerHTML = markdown(res) + '<div class="mt-2"><button class="ins-copy rw-chip-btn">' + esc(t('common.copy')) + '</button></div>';
+        out.querySelector('.ins-copy').addEventListener('click', async () => {
+          if (await copyText(res)) RawabiShell.toast(t('editor.toast_summary_copied')); else RawabiShell.toast(t('common.copy_failed'), 'error');
+        });
+      } else if (action === 'title') {
+        const titles = (RawabiAI.parseJson(res).titles || []).slice(0, 3);
+        out.innerHTML = '<p class="mb-1">' + esc(t('editor.click_title_to_use')) + '</p>' + titles.map((tt, i) => `<button data-i="${i}" class="ins-title rw-chip-btn w-full text-start mb-1 !justify-start">${esc(tt)}</button>`).join('');
+        out.querySelectorAll('.ins-title').forEach((b) => b.addEventListener('click', () => { titleEl.value = titles[b.dataset.i]; markDirty(); RawabiShell.toast(t('editor.toast_title_applied')); }));
+      } else {
+        const data = RawabiAI.parseJson(res);
+        const tags = (data.tags || []).map((t) => String(t).replace(/^#/, '').trim()).filter(Boolean);
+        const cat = String(data.category || '').trim();
+        out.innerHTML = `<p class="mb-1">${tags.map((tg) => '#' + esc(tg)).join(' ')}</p>${cat ? `<p class="mb-2">${esc(t('editor.category_label'))} <strong>${esc(cat)}</strong></p>` : ''}<button class="ins-apply rw-chip-btn">${esc(t('editor.apply'))}</button>`;
+        out.querySelector('.ins-apply').addEventListener('click', async () => {
+          tagsEl.value = parseTags(tagsEl.value + ',' + tags.join(',')).join(', ');
+          if (cat) {
+            const cats = await RawabiApi.categories.list();
+            let match = cats.find((c) => c.name.toLowerCase() === cat.toLowerCase());
+            if (!match) match = await RawabiApi.categories.create({ name: cat, description: '' });
+            await loadCategories(match.name);
+          }
+          markDirty();
+          RawabiShell.toast(t('editor.toast_tags_applied'));
+        });
+      }
+    } catch (e) {
+      out.innerHTML = `<span class="text-error">${esc(e.message || t('ai.err_generic'))}</span>`;
+    } finally {
+      insightBtns.forEach((b) => (b.disabled = false));
+    }
+  }
+  insightBtns.forEach((b) => b.addEventListener('click', () => insight(b.dataset.ia)));
+
+  function renderLastSaved() {
+    document.getElementById('ls').textContent = lastSaved === 'now' ? t('editor.just_now') : lastSaved ? I.date(lastSaved) : t('editor.never');
+  }
+  function renderLabels() {
+    saveBtn.title = t('editor.save_title');
+    setSaveState(saveState);
+    renderLastSaved();
+    updateStats();
+    if (!insightUsed) document.getElementById('insight-out').textContent = t('editor.insights_hint');
+  }
+  window.addEventListener('rawabi:language', () => { renderLabels(); loadCategories(catEl.value); });
+
+  /* ------------------------------- init --------------------------------- */
   (async () => {
     if (noteId) {
       const n = await RawabiApi.notes.get(noteId);
       if (n) {
         titleEl.value = n.title;
         tagsEl.value = (n.tags || []).join(', ');
-        editor.innerText = n.content || '';
+        if (n.html) editor.innerHTML = sanitizeHtml(n.html);
+        else editor.innerText = n.content || '';
         await loadCategories(n.category);
-        document.getElementById('ls').textContent = n.updatedAt || 'Never';
-      } else await loadCategories();
+        lastSaved = n.updatedAt || null; renderLastSaved();
+        deleteBtn.classList.remove('hidden');
+      } else {
+        noteId = null;
+        history.replaceState(null, '', 'create-note.html');
+        await loadCategories();
+        RawabiShell.toast(t('editor.err_missing_note'), 'error');
+      }
     } else {
       await loadCategories();
-      // Hand-off from the AI Assistant's "Copy to Note" action.
       const draft = localStorage.getItem('rawabi_ai_draft');
       if (draft) {
         editor.innerText = draft;
         localStorage.removeItem('rawabi_ai_draft');
-        RawabiShell.toast('AI output added to your note');
+        dirty = true;
+        RawabiShell.toast(t('editor.toast_template_added'));
       }
     }
-    updateStats();
-    editor.focus();
+    renderLabels();
+    // Focus without scrolling: on phones the title, Save and category stay in view.
+    (noteId ? editor : titleEl).focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   })();
 </script>
 </body>

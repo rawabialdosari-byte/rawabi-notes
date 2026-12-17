@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html data-i18n-title="common.categories" class="light" lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -9,6 +9,11 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="js/tailwind.config.js"></script>
 <script src="js/theme.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/brand.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600&family=Alexandria:wght@300..700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <link href="css/styles.css" rel="stylesheet"/>
 <style>.category-card-hover{transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease;}.category-card-hover:hover{transform:translateY(-4px);border-color:#6e517a;box-shadow:0px 12px 24px rgba(0,0,0,.08);}</style>
 </head>
@@ -16,46 +21,49 @@
 <div id="app-shell" data-active="categories" data-title="Categories"></div>
 
 <main class="app-main">
-  <div class="p-lg max-w-container-max mx-auto">
+  <div class="p-md sm:p-lg max-w-container-max mx-auto rw-has-fab">
     <div class="mb-xl">
-      <h2 class="font-headline-lg text-headline-lg text-primary tracking-tight">Categories</h2>
-      <p class="text-on-surface-variant font-body-md mt-1">Organize your workspace by topic and project.</p>
+      <h2 data-i18n="common.categories" class="font-headline-lg text-headline-lg text-primary tracking-tight">Categories</h2>
+      <p data-i18n="categories.organize_your_workspace_by_topic_and" class="text-on-surface-variant font-body-md mt-1">Organize your workspace by topic and project.</p>
     </div>
     <div id="cat-grid" class="grid grid-cols-1 md:grid-cols-12 gap-gutter"></div>
   </div>
 </main>
 
-<button id="add-cat-fab" class="fixed bottom-8 right-8 w-14 h-14 bg-primary text-on-primary rounded-xl shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-all z-20">
-  <span class="material-symbols-outlined text-3xl">create_new_folder</span>
+<button data-i18n-attr="title:categories.new_category;aria-label:categories.new_category" id="add-cat-fab" aria-label="New category" title="New category" class="fixed bottom-8 end-8 w-14 h-14 bg-primary text-on-primary rounded-xl shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-all z-20">
+  <span class="material-symbols-outlined text-3xl" aria-hidden="true">create_new_folder</span>
 </button>
 
 <!-- Create category modal -->
-<div id="cat-modal" class="modal-backdrop">
+<div id="cat-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cat-modal-title">
   <div class="modal-panel p-xl">
-    <h3 class="font-headline-md text-headline-md text-on-surface mb-lg">New Category</h3>
+    <h2 data-i18n-skip id="cat-modal-title" class="font-headline-md text-headline-md text-on-surface mb-lg">New Category</h2>
     <form id="cat-form" class="space-y-lg">
       <div class="space-y-xs">
-        <label class="font-label-md text-label-md text-on-surface-variant">Name</label>
-        <input id="cat-name" required class="w-full px-4 py-3 bg-white border border-outline-variant rounded-lg font-body-md text-on-surface input-focus-ring outline-none" placeholder="e.g. Research"/>
+        <label data-i18n="categories.name" for="cat-name" class="font-label-md text-label-md text-on-surface-variant">Name</label>
+        <input data-i18n-attr="placeholder:categories.e_g_research" id="cat-name" dir="auto" required maxlength="60" class="w-full px-4 py-3 bg-white border border-outline-variant rounded-lg font-body-md text-on-surface input-focus-ring outline-none" placeholder="e.g. Research"/>
       </div>
       <div class="space-y-xs">
-        <label class="font-label-md text-label-md text-on-surface-variant">Description</label>
-        <input id="cat-desc" class="w-full px-4 py-3 bg-white border border-outline-variant rounded-lg font-body-md text-on-surface input-focus-ring outline-none" placeholder="Optional description"/>
+        <label data-i18n="categories.description" for="cat-desc" class="font-label-md text-label-md text-on-surface-variant">Description</label>
+        <input data-i18n-attr="placeholder:categories.optional_description" id="cat-desc" dir="auto" maxlength="300" class="w-full px-4 py-3 bg-white border border-outline-variant rounded-lg font-body-md text-on-surface input-focus-ring outline-none" placeholder="Optional description"/>
       </div>
       <div class="flex gap-sm justify-end pt-sm">
-        <button type="button" id="cat-cancel" class="px-lg py-2.5 bg-surface border border-outline-variant text-on-surface rounded-lg font-label-md text-label-md hover:bg-surface-container transition-colors">Cancel</button>
-        <button type="submit" class="px-lg py-2.5 bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Create</button>
+        <button data-i18n="common.cancel" type="button" id="cat-cancel" class="px-lg py-2.5 bg-surface border border-outline-variant text-on-surface rounded-lg font-label-md text-label-md hover:bg-surface-container transition-colors">Cancel</button>
+        <button data-i18n-skip id="cat-submit" type="submit" class="px-lg py-2.5 bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Create</button>
       </div>
     </form>
   </div>
 </div>
 
 <script src="js/api.js"></script>
+<script src="js/utils.js"></script>
 <script src="js/shell.js"></script>
 <script>
-  RawabiAuth.requireAuth();
+  const { esc } = RawabiUtil;
+  const I = RawabiI18n, t = I.t;
   const grid = document.getElementById('cat-grid');
   const modal = document.getElementById('cat-modal');
+  const nameInput = document.getElementById('cat-name');
   const icons = ['business_center','person','account_tree','school','lightbulb','folder'];
   const tones = [
     ['bg-primary-container','text-on-primary-container'],
@@ -66,45 +74,123 @@
 
   async function render() {
     const cats = await RawabiApi.categories.list();
-    grid.innerHTML = cats.map((c, i) => {
+    const empty = cats.length ? '' : `
+      <div class="md:col-span-12 text-center py-xl text-on-surface-variant">
+        <span class="material-symbols-outlined text-[48px] mb-md block opacity-60" aria-hidden="true">folder_open</span>
+        <p class="font-headline-md text-headline-md text-on-surface mb-xs">${esc(t('categories.empty_title'))}</p>
+        <p class="font-body-md">${esc(t('categories.empty_body'))}</p>
+      </div>`;
+    grid.innerHTML = empty + cats.map((c, i) => {
       const [bg, fg] = tones[i % tones.length];
       const icon = icons[i % icons.length];
+      const name = esc(c.name);
       return `
       <div class="md:col-span-4 group bg-surface-container-lowest border border-outline-variant rounded-xl p-xl category-card-hover flex flex-col">
         <div class="flex justify-between items-start mb-6">
-          <div class="w-12 h-12 rounded-lg ${bg} flex items-center justify-center"><span class="material-symbols-outlined ${fg}">${icon}</span></div>
-          <span class="bg-surface-container text-on-surface-variant px-3 py-1 rounded-full text-label-sm font-medium">${c.count || 0} Notes</span>
+          <div class="w-12 h-12 rounded-lg ${bg} flex items-center justify-center"><span class="material-symbols-outlined ${fg}" aria-hidden="true">${icon}</span></div>
+          <span class="bg-surface-container text-on-surface-variant px-3 py-1 rounded-full text-label-sm font-medium">${esc(t('categories.note_count', { count: c.count || 0 }))}</span>
         </div>
-        <h3 class="font-headline-md text-headline-md text-on-surface mb-2">${c.name}</h3>
-        <p class="font-body-sm text-body-sm text-on-surface-variant flex-1">${c.description || 'Notes organized under this category.'}</p>
+        <h3 dir="auto" class="font-headline-md text-headline-md text-on-surface mb-2 break-words">${name}</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant flex-1 break-words">${esc(c.description || t('categories.default_description'))}</p>
         <div class="mt-4 pt-4 border-t border-outline-variant flex items-center justify-between">
-          <button data-del="${c.id}" class="del-cat text-on-surface-variant hover:text-error transition-colors" aria-label="Delete category"><span class="material-symbols-outlined text-[20px]">delete</span></button>
-          <a href="all-notes.html?category=${encodeURIComponent(c.name)}" class="text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1 font-label-sm" aria-label="View notes in ${c.name}">View <span class="material-symbols-outlined text-[20px]">arrow_forward</span></a>
+          <div class="flex items-center -ms-2">
+            <button data-edit="${esc(c.id)}" class="edit-cat rw-hit text-on-surface-variant hover:text-primary" aria-label="${esc(t('categories.edit_x', { name: c.name }))}" title="${esc(t('categories.edit_category'))}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit</span></button>
+            <button data-del="${esc(c.id)}" data-count="${c.count || 0}" data-name="${name}" class="del-cat rw-hit text-on-surface-variant hover:text-error" aria-label="${esc(t('categories.delete_x', { name: c.name }))}" title="${esc(t('categories.delete_category'))}"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span></button>
+          </div>
+          <a href="all-notes.html?category=${encodeURIComponent(c.name)}" class="text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1 font-label-md text-label-md py-2 px-1" aria-label="${esc(t('categories.view_x', { name: c.name }))}">${esc(t('categories.view'))} <span class="material-symbols-outlined text-[20px] rw-flip-rtl" aria-hidden="true">arrow_forward</span></a>
         </div>
       </div>`;
     }).join('') + `
-      <div id="add-cat-card" class="md:col-span-12 border-2 border-dashed border-outline-variant rounded-xl p-lg flex flex-col items-center justify-center gap-2 text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer group">
-        <span class="material-symbols-outlined text-3xl group-hover:scale-110 transition-transform">add_circle</span>
-        <span class="font-label-md text-label-md">Create New Category</span>
-      </div>`;
+      <button type="button" id="add-cat-card" class="md:col-span-12 border-2 border-dashed border-outline-variant rounded-xl p-lg flex flex-col items-center justify-center gap-2 text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer group">
+        <span class="material-symbols-outlined text-3xl group-hover:scale-110 transition-transform" aria-hidden="true">add_circle</span>
+        <span class="font-label-md text-label-md">${esc(t('categories.create_new_category'))}</span>
+      </button>`;
 
     grid.querySelectorAll('.del-cat').forEach(b => b.addEventListener('click', async () => {
-      await RawabiApi.categories.remove(b.dataset.del); render(); RawabiShell.toast('Category deleted');
+      const count = +b.dataset.count;
+      const msg = count
+        ? t('categories.confirm_delete_with_notes', { name: b.dataset.name, count })
+        : t('categories.confirm_delete', { name: b.dataset.name });
+      if (!(await RawabiShell.confirm(msg, { title: t('categories.delete_category'), confirmLabel: t('notes.delete'), danger: true }))) return;
+      const beforeCats = await RawabiApi.categories.list();
+      const cat = beforeCats.find(c => String(c.id) === b.dataset.del);
+      const movedIds = [];
+      await RawabiApi.categories.remove(b.dataset.del);
+      if (cat && count) {
+        const notes = await RawabiApi.notes.list();
+        await RawabiApi.notes.saveAll(notes.map(n => { if (n.category !== cat.name) return n; movedIds.push(String(n.id)); return { ...n, category: '' }; }));
+      }
+      render(); document.getElementById('main').focus();
+      RawabiShell.toast(t('categories.toast_deleted'), undefined, cat ? {
+        label: t('common.undo'),
+        onClick: async () => {
+          const cats = await RawabiApi.categories.list();
+          if (!cats.some(c => c.name.toLocaleLowerCase() === cat.name.toLocaleLowerCase())) {
+            const order = beforeCats.map(c => String(c.id));
+            const restored = [...cats.map(({ count, ...c }) => c), { id: cat.id, name: cat.name, description: cat.description || '' }]
+              .sort((a, b) => order.indexOf(String(a.id)) - order.indexOf(String(b.id)));
+            await RawabiApi.categories.saveAll(restored);
+          }
+          if (movedIds.length) {
+            const notes = await RawabiApi.notes.list();
+            await RawabiApi.notes.saveAll(notes.map(n => (movedIds.includes(String(n.id)) && !n.category ? { ...n, category: cat.name } : n)));
+          }
+          render(); RawabiShell.toast(t('categories.toast_restored'));
+        },
+      } : undefined);
     }));
-    document.getElementById('add-cat-card').addEventListener('click', openModal);
+    grid.querySelectorAll('.edit-cat').forEach(b => b.addEventListener('click', async () => {
+      const cats = await RawabiApi.categories.list();
+      const c = cats.find(x => String(x.id) === b.dataset.edit);
+      if (c) openModal(c);
+    }));
+    document.getElementById('add-cat-card').addEventListener('click', () => openModal());
   }
 
-  function openModal(){ modal.classList.add('show'); }
-  function closeModal(){ modal.classList.remove('show'); document.getElementById('cat-form').reset(); }
-  document.getElementById('add-cat-fab').addEventListener('click', openModal);
+  let lastFocus = null, editing = null;
+  function modalLabels() {
+    document.getElementById('cat-modal-title').textContent = t(editing ? 'categories.edit_category' : 'categories.new_category_2');
+    document.getElementById('cat-submit').textContent = t(editing ? 'editor.save' : 'categories.create');
+  }
+  function openModal(cat) {
+    lastFocus = document.activeElement;
+    editing = cat && cat.id ? cat : null;
+    modalLabels();
+    nameInput.value = editing ? editing.name : '';
+    document.getElementById('cat-desc').value = editing ? (editing.description || '') : '';
+    modal.classList.add('show'); setTimeout(() => { nameInput.focus(); nameInput.select(); }, 50);
+  }
+  function closeModal() {
+    modal.classList.remove('show'); document.getElementById('cat-form').reset();
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+  }
+  document.getElementById('add-cat-fab').addEventListener('click', () => openModal());
   document.getElementById('cat-cancel').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('show')) closeModal(); });
   document.getElementById('cat-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    await RawabiApi.categories.create({ name: document.getElementById('cat-name').value.trim(), description: document.getElementById('cat-desc').value.trim() });
-    closeModal(); render(); RawabiShell.toast('Category created');
+    const name = nameInput.value.trim().replace(/\s+/g, ' ');
+    if (!name) { RawabiShell.toast(t('categories.err_name_required'), 'error'); nameInput.focus(); return; }
+    if (name.length > 60) { RawabiShell.toast(t('categories.err_name_too_long', { max: 60 }), 'error'); nameInput.focus(); return; }
+    const cats = await RawabiApi.categories.list();
+    if (cats.some(c => c.name.toLocaleLowerCase() === name.toLocaleLowerCase() && (!editing || String(c.id) !== String(editing.id)))) { RawabiShell.toast(t('categories.err_name_exists'), 'error'); nameInput.focus(); return; }
+    const description = document.getElementById('cat-desc').value.trim();
+    if (editing) {
+      await RawabiApi.categories.update(editing.id, { name, description });
+      const id = editing.id;
+      closeModal(); await render();
+      const again = grid.querySelector('.edit-cat[data-edit="' + CSS.escape(String(id)) + '"]');
+      if (again) again.focus();
+      RawabiShell.toast(t('categories.toast_updated'));
+    } else {
+      await RawabiApi.categories.create({ name, description });
+      closeModal(); render(); RawabiShell.toast(t('categories.toast_created'));
+    }
   });
 
-  render();
+  render(); modalLabels();
+  window.addEventListener('rawabi:language', () => { render(); modalLabels(); });
 </script>
 </body>
 </html>

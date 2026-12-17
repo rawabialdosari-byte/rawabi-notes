@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html data-i18n-title="legal.terms_privacy" class="light" lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -9,6 +9,11 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="js/tailwind.config.js"></script>
 <script src="js/theme.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/brand.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600&family=Alexandria:wght@300..700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <link href="css/styles.css" rel="stylesheet"/>
 <style>
   .legal-body h3{font-weight:600;color:var(--on-surface);margin-top:1.5rem;margin-bottom:.5rem;}
@@ -20,65 +25,64 @@
 <body class="bg-surface text-on-surface min-h-screen">
 <header class="sticky top-0 z-20 bg-surface/85 backdrop-blur border-b border-outline-variant">
   <div class="max-w-3xl mx-auto px-lg h-16 flex items-center justify-between">
-    <a href="index.html" class="flex items-center gap-2 text-primary">
-      <span class="w-9 h-9 bg-primary rounded-lg flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-xl">description</span></span>
-      <span class="font-headline-md text-headline-md tracking-tight">Rawabi Notes</span>
-    </a>
-    <a href="login.html" class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors inline-flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Back to app</a>
+    <a href="dashboard.html" class="rw-brand-link"><span data-rw-logo data-size="20"></span></a>
+    <a href="dashboard.html" class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors inline-flex items-center gap-1 py-2"><span class="material-symbols-outlined text-[18px] rw-flip-rtl" aria-hidden="true">arrow_back</span> <span data-i18n="legal.back_to_app">Back to app</span></a>
   </div>
 </header>
 
-<main class="max-w-3xl mx-auto px-lg py-2xl">
+<main class="max-w-3xl mx-auto px-md sm:px-lg py-2xl [overflow-wrap:anywhere] sm:[overflow-wrap:normal]">
   <div class="mb-xl">
-    <h1 class="font-display text-display text-primary tracking-tight">Terms &amp; Privacy</h1>
-    <p class="font-body-md text-on-surface-variant mt-2">Last updated August 2026. This is a demo workspace; the summary below reflects how the app actually behaves.</p>
+    <h1 data-i18n="legal.terms_privacy" class="font-display text-display text-primary tracking-tight">Terms &amp; Privacy</h1>
+    <p data-i18n="legal.last_updated_november_2026_the_summary" class="font-body-md text-on-surface-variant mt-2">Last updated November 2026. The summary below reflects how the app actually behaves.</p>
   </div>
 
-  <nav class="flex gap-md mb-2xl border-b border-outline-variant">
-    <a href="#terms" class="pb-3 -mb-px border-b-2 border-primary text-primary font-label-md text-label-md">Terms of Service</a>
-    <a href="#privacy" class="pb-3 -mb-px border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors">Privacy Policy</a>
+  <nav class="flex flex-wrap gap-x-md gap-y-xs mb-2xl border-b border-outline-variant">
+    <a data-i18n="legal.terms_of_service" href="#terms" class="pb-3 -mb-px border-b-2 border-primary text-primary font-label-md text-label-md">Terms of Service</a>
+    <a data-i18n="common.privacy_policy" href="#privacy" class="pb-3 -mb-px border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors">Privacy Policy</a>
   </nav>
 
   <section id="terms" class="legal-body mb-2xl scroll-mt-24">
-    <h2 class="font-headline-lg text-headline-lg text-on-surface mb-md">Terms of Service</h2>
-    <p>Welcome to Rawabi Notes. By creating an account and using this workspace, you agree to the terms outlined below. These terms exist to keep the service predictable and fair for everyone.</p>
-    <h3>Your account</h3>
-    <p>You are responsible for the credentials you use to sign in and for the activity that happens under your account. Keep your password private, and let us know if you believe your account has been accessed by someone else.</p>
-    <h3>Acceptable use</h3>
+    <h2 data-i18n="legal.terms_of_service" class="font-headline-lg text-headline-lg text-on-surface mb-md">Terms of Service</h2>
+    <p data-i18n="legal.welcome_to_rawabi_notes_by_using">Welcome to Rawabi Notes. By using this workspace, you agree to the terms outlined below. These terms exist to keep the service predictable and fair for everyone.</p>
+    <h3 data-i18n="legal.no_accounts">No accounts</h3>
+    <p data-i18n="legal.rawabi_notes_does_not_use_accounts">Rawabi Notes does not use accounts or passwords. Your workspace belongs to the browser you use it in, so anyone with access to that browser profile can see your notes. On a shared computer, export your notes and clear them from Settings when you are done.</p>
+    <h3 data-i18n="legal.acceptable_use">Acceptable use</h3>
     <ul>
-      <li>Use the workspace for lawful purposes and respect the rights of others.</li>
-      <li>Do not attempt to disrupt, reverse-engineer, or overload the service.</li>
-      <li>You retain full ownership of the notes and content you create.</li>
+      <li data-i18n="legal.use_the_workspace_for_lawful_purposes">Use the workspace for lawful purposes and respect the rights of others.</li>
+      <li data-i18n="legal.do_not_attempt_to_disrupt_reverse">Do not attempt to disrupt, reverse-engineer, or overload the service.</li>
+      <li data-i18n="legal.you_retain_full_ownership_of_the">You retain full ownership of the notes and content you create.</li>
     </ul>
-    <h3>Availability</h3>
-    <p>This is a demonstration product provided on an "as is" basis, without warranties of any kind. Features may change, and the workspace stores your data locally in your browser rather than on a remote server.</p>
-    <h3>Termination</h3>
-    <p>You may stop using Rawabi Notes at any time. Because your data lives in your browser, clearing your browser storage or using the "Clear all notes" control in Settings removes it permanently.</p>
+    <h3 data-i18n="legal.availability">Availability</h3>
+    <p data-i18n="legal.rawabi_notes_is_provided_on_an">Rawabi Notes is provided on an "as is" basis, without warranties of any kind. Features may change, and the workspace stores your data locally in your browser rather than on a remote server.</p>
+    <h3 data-i18n="legal.termination">Termination</h3>
+    <p data-i18n="legal.you_may_stop_using_rawabi_notes">You may stop using Rawabi Notes at any time. Because your data lives in your browser, clearing your browser storage or using the "Clear all notes" control in Settings removes it permanently.</p>
   </section>
 
   <section id="privacy" class="legal-body scroll-mt-24">
-    <h2 class="font-headline-lg text-headline-lg text-on-surface mb-md">Privacy Policy</h2>
-    <p>We designed Rawabi Notes to keep your information close to you. This policy explains what is stored and where.</p>
-    <h3>What we store</h3>
+    <h2 data-i18n="common.privacy_policy" class="font-headline-lg text-headline-lg text-on-surface mb-md">Privacy Policy</h2>
+    <p data-i18n="legal.we_designed_rawabi_notes_to_keep">We designed Rawabi Notes to keep your information close to you. This policy explains what is stored and where.</p>
+    <h3 data-i18n="legal.what_we_store">What we store</h3>
     <ul>
-      <li>Your account name and email, so the workspace can greet and identify you.</li>
-      <li>The notes, categories, and tags you create.</li>
-      <li>Your appearance and notification preferences.</li>
+      <li data-i18n="legal.the_notes_categories_and_tags_you">The notes, categories, and tags you create.</li>
+      <li data-i18n="legal.your_appearance_and_notification_preferences_and">Your appearance and language preferences, and your recent AI activity.</li>
     </ul>
-    <h3>Where it lives</h3>
-    <p>In this demo, everything is saved in your browser's local storage on this device. It is not transmitted to an external server, and it is not shared with third parties. Clearing your browser data or signing out on a shared computer is enough to remove your session.</p>
-    <h3>Your controls</h3>
+    <p data-i18n="legal.we_do_not_collect_names_email">We do not collect names, email addresses, or passwords.</p>
+    <h3 data-i18n="legal.where_it_lives">Where it lives</h3>
+    <p data-i18n="legal.everything_is_saved_in_your_browser">Everything is saved in your browser's local storage on this device. It is not uploaded to a database. Clearing your browser data, or using "Clear all notes" in Settings, removes it.</p>
+    <h3 data-i18n="legal.ai_features">AI features</h3>
+    <p data-i18n="legal.when_you_use_an_ai_feature">When you use an AI feature (the AI Assistant, AI Insights in the editor, or AI Refine), the text involved is sent through this app's server to Anthropic's Claude API to generate the response. For questions in the AI Assistant chat, your notes are included as context so Claude can answer from them. Nothing is sent to the AI unless you use one of these features. Anthropic processes this data under its own commercial terms and privacy policy.</p>
+    <h3 data-i18n="legal.your_controls">Your controls</h3>
     <ul>
-      <li><span class="text-on-surface font-medium">Export</span> — download a JSON copy of your notes at any time from Settings &rsaquo; Data &amp; Storage.</li>
-      <li><span class="text-on-surface font-medium">Import</span> — restore a previous export onto any device.</li>
-      <li><span class="text-on-surface font-medium">Delete</span> — permanently clear all notes and categories from Settings.</li>
+      <li data-i18n-html="legal.export_download_a_json_copy_of"><span class="text-on-surface font-medium">Export</span> — download a JSON copy of your notes at any time from Settings &rsaquo; Data &amp; Storage.</li>
+      <li data-i18n-html="legal.import_restore_a_previous_export_onto"><span class="text-on-surface font-medium">Import</span> — restore a previous export onto any device.</li>
+      <li data-i18n-html="legal.delete_permanently_clear_all_notes_and"><span class="text-on-surface font-medium">Delete</span> — permanently clear all notes and categories from Settings.</li>
     </ul>
-    <h3>Contact</h3>
-    <p>Questions about these terms or your data can be raised through the workspace's support channels. Because this is a demo, no personal data leaves your browser.</p>
+    <h3 data-i18n="legal.contact">Contact</h3>
+    <p data-i18n="legal.questions_about_these_terms_or_your">Questions about these terms or your data can be raised through the workspace's support channels. Apart from the AI features described above, your data stays in your browser.</p>
   </section>
 
   <footer class="mt-2xl pt-xl border-t border-outline-variant text-center">
-    <p class="font-label-sm text-label-sm text-on-surface-variant">Rawabi Notes — a demonstration workspace.</p>
+    <p data-i18n="legal.rawabi_notes_your_private_notes_workspace" class="font-label-sm text-label-sm text-on-surface-variant">Rawabi Notes — your private notes workspace.</p>
   </footer>
 </main>
 

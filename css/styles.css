@@ -31,7 +31,7 @@
   --surface-highest: #e9e0e8;
   --on-surface: #1e1a20;
   --on-surface-variant: #4b444d;
-  --outline: #7d747d;
+  --outline: #736a73;               /* ≥4.5:1 on light surfaces for small text */
   --outline-variant: #cec3cd;
   --inverse-surface: #342f35;
   --inverse-on-surface: #f7eef7;
@@ -58,7 +58,7 @@
   --tw-on-surface-variant: 75 68 77;
   --tw-inverse-surface: 52 47 53;
   --tw-inverse-on-surface: 247 238 247;
-  --tw-outline: 125 116 125;
+  --tw-outline: 115 106 115;
   --tw-outline-variant: 206 195 205;
   --tw-surface-tint: 113 84 125;
   --tw-background: 255 247 253;
@@ -250,15 +250,15 @@ body {
 /* ----------------------- App layout offsets ------------------------------ */
 /* Pages inject the shell into #app-shell and wrap content in <main class="app-main">. */
 .app-main { padding-top: var(--topbar-h); min-height: 100vh; }
-@media (min-width: 1024px) { .app-main { margin-left: var(--sidebar-w); } }
+@media (min-width: 1024px) { .app-main { margin-inline-start: var(--sidebar-w); } }
 
 /* ------------------------------ Sidebar ---------------------------------- */
 .rw-sidebar {
   position: fixed;
-  top: 0; left: 0; bottom: 0;
+  top: 0; inset-inline-start: 0; bottom: 0;
   width: var(--sidebar-w);
   background: var(--surface-lowest);
-  border-right: 1px solid var(--outline-variant);
+  border-inline-end: 1px solid var(--outline-variant);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -270,11 +270,6 @@ body {
 .rw-sidebar.open { transform: none; box-shadow: 0 12px 40px rgba(0, 0, 0, .18); }
 @media (min-width: 1024px) { .rw-sidebar { transform: none; } }
 
-.rw-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 14px; color: var(--nav-accent); }
-.rw-brand-mark {
-  background: var(--primary); color: #fff; border-radius: 12px;
-  width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
-}
 
 .rw-newnote {
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -296,7 +291,7 @@ body {
 .rw-nav-item:hover { background: var(--surface-container); color: var(--on-surface); }
 .rw-nav-item.active { background: var(--surface-high); color: var(--nav-accent); font-weight: 600; }
 .rw-nav-item.active::before {
-  content: ""; position: absolute; left: 4px; top: 50%; transform: translateY(-50%);
+  content: ""; position: absolute; inset-inline-start: 4px; top: 50%; transform: translateY(-50%);
   width: 3px; height: 20px; border-radius: 9999px; background: var(--nav-accent);
 }
 
@@ -315,31 +310,44 @@ body {
 
 /* ------------------------------ Top bar ---------------------------------- */
 .rw-topbar {
-  position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h); z-index: 50;
+  position: fixed; top: 0; inset-inline: 0; height: var(--topbar-h); z-index: 50;
   display: flex; align-items: center; gap: 12px; padding: 0 16px;
   background: var(--surface-lowest);
   background: color-mix(in srgb, var(--surface-lowest) 82%, transparent);
   backdrop-filter: saturate(180%) blur(12px);
   border-bottom: 1px solid var(--outline-variant);
 }
-@media (min-width: 1024px) { .rw-topbar { left: var(--sidebar-w); padding: 0 24px; } }
-.rw-title { color: var(--on-surface); white-space: nowrap; flex: none; }
-@media (max-width: 480px) { .rw-title { display: none; } }
+@media (min-width: 1024px) { .rw-topbar { inset-inline-start: var(--sidebar-w); padding: 0 24px; } }
+.rw-title { color: var(--on-surface); white-space: nowrap; flex: none; overflow: hidden; text-overflow: ellipsis; max-width: 32vw; }
+/* Small phones: the page title stays in the accessibility tree (it is the page's
+   <h1>) but is visually hidden to leave room for search + actions. */
+@media (max-width: 480px) {
+  .rw-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rw-topbar { gap: 8px; padding: 0 12px; }
+}
 
 .rw-search {
-  flex: 1; max-width: 420px; margin-left: auto;
+  flex: 1 1 auto; min-width: 0; max-width: 420px; margin-inline-start: auto;
   display: flex; align-items: center; gap: 8px;
   background: var(--surface-container); border: 1px solid transparent; border-radius: 10px;
   padding: 8px 12px; transition: border-color .15s, background .15s;
 }
-.rw-search:focus-within { border-color: var(--primary); background: var(--surface-lowest); }
-.rw-search .material-symbols-outlined { font-size: 20px; color: var(--on-surface-variant); }
-.rw-search input { flex: 1; background: transparent; border: none; outline: none; color: var(--on-surface); min-width: 0; }
-.rw-search input::placeholder { color: var(--outline); }
+.rw-search:focus-within { border-color: var(--primary); background: var(--surface-lowest); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
+.rw-search .material-symbols-outlined { font-size: 20px; color: var(--on-surface-variant); flex: none; }
+.rw-search input { flex: 1; width: 100%; background: transparent; border: none; outline: none; color: var(--on-surface); min-width: 0; padding: 0; }
+.rw-search input:focus { box-shadow: none; }
+.rw-search input::placeholder { color: var(--on-surface-variant); opacity: .8; }
+.rw-kbd {
+  flex: none; font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--on-surface-variant);
+  border: 1px solid var(--outline-variant); border-radius: 5px; padding: 3px 6px; background: var(--surface-lowest);
+}
+.rw-search:focus-within .rw-kbd { display: none; }
+@media (max-width: 767px) { .rw-kbd { display: none; } }
+@media (max-width: 480px) { .rw-search { padding: 8px 10px; } }
 
-.rw-topbar-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.rw-topbar-actions { display: flex; align-items: center; gap: 4px; flex: none; }
 .rw-iconbtn {
-  width: 40px; height: 40px; border-radius: 10px;
+  width: 40px; height: 40px; border-radius: 10px; flex: none;
   display: flex; align-items: center; justify-content: center;
   color: var(--on-surface-variant); transition: background .15s, color .15s;
 }
@@ -347,13 +355,14 @@ body {
 
 .rw-menu { position: relative; }
 .rw-dropdown {
-  position: absolute; right: 0; top: calc(100% + 8px); width: 236px;
+  position: absolute; inset-inline-end: 0; top: calc(100% + 8px); width: 236px;
   background: var(--surface-lowest); border: 1px solid var(--outline-variant);
   border-radius: 14px; box-shadow: var(--shadow-md); padding: 6px;
   opacity: 0; visibility: hidden; transform: translateY(-6px);
   transition: opacity .16s, transform .16s, visibility .16s; z-index: 70;
 }
-.rw-dropdown.open { opacity: 1; visibility: visible; transform: none; }
+/* Opening: visibility flips at once (a "hidden" element cannot receive focus); closing still fades. */
+.rw-dropdown.open { opacity: 1; visibility: visible; transform: none; transition: opacity .16s, transform .16s, visibility 0s; }
 .rw-dropdown-head {
   padding: 10px 12px 8px; display: flex; flex-direction: column;
   border-bottom: 1px solid var(--outline-variant); margin-bottom: 4px;
@@ -364,8 +373,6 @@ body {
 }
 .rw-dropdown-item:hover { background: var(--surface-container); }
 .rw-dropdown-item .material-symbols-outlined { font-size: 20px; color: var(--on-surface-variant); }
-#rw-logout:hover { color: var(--error); }
-#rw-logout:hover .material-symbols-outlined { color: var(--error); }
 
 /* --------------------------- Mobile backdrop ----------------------------- */
 .rw-backdrop {
@@ -404,7 +411,7 @@ body {
   background: rgba(20, 17, 24, .5);
   opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s;
 }
-.modal-backdrop.show { opacity: 1; visibility: visible; }
+.modal-backdrop.show { opacity: 1; visibility: visible; transition: opacity .2s, visibility 0s; }
 .modal-panel {
   width: 100%; max-width: 440px;
   background: var(--surface-lowest); border: 1px solid var(--outline-variant);
@@ -451,7 +458,183 @@ body {
 /* ------------------------------ Prose ------------------------------------ */
 /* Minimal prose styling for the AI output panel (typography plugin not loaded). */
 .prose p { margin: .5rem 0; }
-.prose ul { list-style: disc; padding-left: 1.25rem; margin: .5rem 0; }
-.prose ol { list-style: decimal; padding-left: 1.25rem; margin: .5rem 0; }
+.prose ul { list-style: disc; padding-inline-start: 1.25rem; margin: .5rem 0; }
+.prose ol { list-style: decimal; padding-inline-start: 1.25rem; margin: .5rem 0; }
 .prose li { margin: .25rem 0; }
 .prose strong { font-weight: 600; }
+.prose h2, .prose h3, .prose h4 { font-weight: 600; margin: .9rem 0 .4rem; line-height: 1.3; }
+.prose h2 { font-size: 1.15rem; } .prose h3 { font-size: 1.05rem; } .prose h4 { font-size: 1rem; }
+.prose code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .875em; background: var(--surface-container, rgba(0,0,0,.05)); padding: .1em .35em; border-radius: 4px; }
+.prose pre { background: var(--surface-container, rgba(0,0,0,.05)); padding: .75rem 1rem; border-radius: 8px; overflow-x: auto; margin: .5rem 0; }
+.prose pre code { background: none; padding: 0; }
+.prose blockquote { border-inline-start: 3px solid var(--outline-variant); padding-inline-start: .75rem; color: var(--on-surface-variant); margin: .5rem 0; }
+.prose hr { border: 0; border-top: 1px solid var(--outline-variant); margin: .75rem 0; }
+.prose a { color: var(--primary); text-decoration: underline; }
+.prose ul.rw-checklist { list-style: none; padding-inline-start: .25rem; }
+.prose ul.rw-checklist input { margin-inline-end: .4rem; vertical-align: middle; }
+.prose > :first-child { margin-top: 0; }
+
+/* ----------------------------- Note editor -------------------------------- */
+/* Rich-text content (the CDN preflight strips list/heading styles). */
+.editor-content:empty::before { content: attr(placeholder); color: var(--outline); pointer-events: none; }
+.editor-content ul { list-style: disc; padding-inline-start: 1.5rem; margin: .5rem 0; }
+.editor-content ol { list-style: decimal; padding-inline-start: 1.5rem; margin: .5rem 0; }
+.editor-content li { margin: .2rem 0; }
+.editor-content b, .editor-content strong { font-weight: 600; }
+.editor-content a { color: var(--primary); text-decoration: underline; }
+.editor-content pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; background: var(--surface-container, rgba(0,0,0,.05)); padding: .75rem 1rem; border-radius: 8px; white-space: pre-wrap; margin: .5rem 0; }
+.editor-content h2, .editor-content h3, .editor-content h4 { font-weight: 600; margin: 1rem 0 .4rem; }
+.editor-content h2 { font-size: 1.3em; } .editor-content h3 { font-size: 1.15em; }
+.editor-content blockquote { border-inline-start: 3px solid var(--outline-variant); padding-inline-start: .75rem; color: var(--on-surface-variant); }
+.editor-content ul.rw-checklist { list-style: none; padding-inline-start: .25rem; }
+.editor-content ul.rw-checklist input { margin-inline-end: .4rem; }
+
+/* --------------------------- AI assistant --------------------------------- */
+.rw-typing { display: inline-flex; gap: 4px; align-items: center; }
+.rw-typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); opacity: .35; animation: rw-blink 1.2s infinite ease-in-out; }
+.rw-typing span:nth-child(2) { animation-delay: .15s; } .rw-typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes rw-blink { 0%, 80%, 100% { opacity: .25; transform: none; } 40% { opacity: 1; transform: translateY(-2px); } }
+.rw-chip-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--outline-variant); background: var(--surface-lowest); color: var(--on-surface-variant); font-size: 13px; font-weight: 500; transition: background-color .15s, color .15s; }
+.rw-chip-btn:hover:not(:disabled) { background: var(--surface-low); color: var(--primary); }
+.rw-chip-btn:disabled { opacity: .5; cursor: not-allowed; }
+.rw-chip-btn .material-symbols-outlined { font-size: 17px; }
+
+/* Visible keyboard focus everywhere (mouse clicks keep the clean look). */
+a:focus-visible, button:focus-visible, select:focus-visible, [role="switch"]:focus-visible, [tabindex]:focus-visible,
+summary:focus-visible, input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible {
+  outline: 2px solid var(--primary); outline-offset: 2px;
+}
+/* Text fields without their own ring still show where focus is. */
+input:not(.rw-search input):focus-visible, textarea:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+input.input-focus-ring:focus-visible, #note-title:focus-visible, #ai-input:focus-visible { outline: none; }
+#note-title:focus-visible { box-shadow: 0 2px 0 0 var(--primary); }
+main:focus { outline: none; }
+
+/* Skip link: hidden until focused by keyboard. */
+.rw-skip {
+  position: fixed; top: 8px; inset-inline-start: 8px; z-index: 100;
+  background: var(--primary); color: var(--on-primary); padding: 10px 16px; border-radius: 10px;
+  font-weight: 600; font-size: 14px; transform: translateY(-160%); transition: transform .15s;
+}
+.rw-skip:focus { transform: none; outline: 2px solid var(--on-surface); outline-offset: 2px; }
+
+/* Lock the page behind the open mobile drawer. */
+html.rw-drawer-open, html.rw-drawer-open body { overflow: hidden; }
+
+/* Toast action (Undo …) */
+.rw-toast-action {
+  margin-inline-start: 6px; padding: 4px 8px; border-radius: 6px; font-weight: 700; color: inherit;
+  text-decoration: underline; text-underline-offset: 2px; pointer-events: auto;
+}
+.rw-toast-action:hover { background: rgba(255, 255, 255, .12); }
+.rw-toast-action:focus-visible { outline-color: currentColor; }
+
+/* Shared dialog (RawabiShell.dialog) sits above other modals. */
+.rw-dialog { z-index: 95; }
+
+/* Small icon buttons get a comfortable hit area without changing their look. */
+.rw-hit { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9999px; transition: background-color .15s, color .15s; }
+.rw-hit:hover { background: var(--surface-container); }
+
+/* Floating action buttons duplicate the sidebar's New Note on desktop. */
+@media (min-width: 1024px) { .rw-fab-mobile { display: none !important; } }
+/* Leave room so a floating button never covers the last row on phones. */
+@media (max-width: 1023px) { .rw-has-fab { padding-bottom: 96px; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Custom selects draw their own Material chevron; hide the forms-plugin arrow. */
+select.appearance-none { background-image: none; }
+
+/* ------------------------------ Brand ------------------------------------ */
+/* Official Rawabi Notes logo — styles from rawabi-notes-logo.html, unchanged.
+   Markup comes from js/brand.js. */
+:root {
+  --rn-ink: #4E3060;      /* "Rawabi" */
+  --rn-ink-2: #6B4A7A;    /* "Notes"  */
+  --rn-font-latin: 'Outfit', system-ui, sans-serif;
+  --rn-font-arabic: 'Alexandria', system-ui, sans-serif;
+}
+.rn-logo { display: inline-flex; align-items: center; gap: .5em; font-size: 32px; line-height: 1; text-decoration: none; }
+.rn-logo svg { width: 1.75em; height: 1.75em; flex-shrink: 0; display: block; }
+.rn-name { white-space: nowrap; letter-spacing: -0.01em; font-family: var(--rn-font-latin); }
+.rn-name b { font-weight: 600; color: var(--rn-ink); }
+.rn-name span { font-weight: 300; color: var(--rn-ink-2); }
+.rn-logo[data-script="arabic"] .rn-name { font-family: var(--rn-font-arabic); font-size: 1.06em; }
+/* The brand file's dark variant (.is-dark + #rn-mark-dark), applied by the app's dark theme. */
+.rn-logo.is-dark .rn-name b,
+html[data-theme="dark"] .rn-logo .rn-name b { color: #FFFFFF; }
+.rn-logo.is-dark .rn-name span,
+html[data-theme="dark"] .rn-logo .rn-name span { color: #E9D9EF; }
+.rn-logo .rn-mark-on-dark { display: none; }
+html[data-theme="dark"] .rn-logo .rn-mark-light { display: none; }
+html[data-theme="dark"] .rn-logo .rn-mark-on-dark { display: block; }
+
+/* Placement in the app */
+.rw-brand-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.rw-brand-row .rw-iconbtn { margin-top: 2px; }
+.rw-brand { padding: 6px 8px 18px; min-width: 0; }
+.rw-brand .rn-logo { font-size: 24px; }            /* sidebar size from the brand file */
+.rw-brand:focus-visible { border-radius: 10px; }
+.rw-topbar-mark { display: inline-flex; flex: none; }
+.rw-topbar-mark .rn-logo { font-size: 18px; }        /* mark ≈ 32px */
+@media (min-width: 1024px) { .rw-topbar-mark { display: none; } }
+.rw-localnote { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; color: var(--on-surface-variant); }
+.rw-localnote .material-symbols-outlined { font-size: 18px; color: var(--nav-accent); margin-top: 1px; }
+.rw-welcome-logo .rn-logo { font-size: 30px; }
+@media (min-width: 768px) { .rw-welcome-logo .rn-logo { font-size: 40px; } }
+.rw-brand-link { display: inline-flex; border-radius: 8px; }
+
+/* ------------------------------ Localization ------------------------------ */
+/* Language menu in the top bar (js/shell.js). */
+.rw-langbtn {
+  height: 40px; padding: 0 10px; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px;
+  color: var(--on-surface-variant); font-size: 13px; font-weight: 600; transition: background .15s, color .15s;
+}
+.rw-langbtn:hover, .rw-langbtn[aria-expanded="true"] { background: var(--surface-container); color: var(--primary); }
+.rw-langbtn .material-symbols-outlined { font-size: 20px; }
+.rw-lang-short { min-width: 1.5em; text-align: center; }
+.rw-langmenu { width: 200px; }
+.rw-lang-item { justify-content: space-between; }
+.rw-lang-item .rw-lang-check { opacity: 0; color: var(--primary) !important; }
+.rw-lang-item[aria-checked="true"] { color: var(--primary); font-weight: 600; }
+.rw-lang-item[aria-checked="true"] .rw-lang-check { opacity: 1; }
+.rw-lang-item[dir="rtl"] { text-align: right; }
+.rw-dropdown-item { text-align: start; }
+
+/* RTL (Arabic): logical properties above handle most mirroring; these cover the rest. */
+html[dir="rtl"] .rw-sidebar { transform: translateX(100%); }
+html[dir="rtl"] .rw-sidebar.open { transform: none; }
+@media (min-width: 1024px) { html[dir="rtl"] .rw-sidebar { transform: none; } }
+html[dir="rtl"] .rw-flip-rtl { transform: scaleX(-1); }
+/* Icons default to direction:ltr (Material Symbols); in RTL they must resolve logical
+   positions/margins (end-3, ms-auto…) against RTL. The icon ligature is unaffected. */
+html[dir="rtl"] .material-symbols-outlined { direction: rtl; }
+/* Settings switches: knob moves the other way. */
+html[dir="rtl"] .toggle > span.translate-x-1 { --tw-translate-x: -0.25rem; }
+html[dir="rtl"] .toggle > span.translate-x-6 { --tw-translate-x: -1.5rem; }
+/* Native select arrow sits on the left in RTL; our chevron uses logical "end-*" classes. */
+html[dir="rtl"] select { background-position: left .5rem center; }
+
+/* Language-specific typography.
+   Arabic: the brand's Arabic face (Alexandria) everywhere; no letter-spacing, which breaks letter joining. */
+html[lang="ar"] body,
+html[lang="ar"] body *:not(.material-symbols-outlined):not(kbd):not(code):not(pre) {
+  font-family: 'Alexandria', 'Noto Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif !important;
+  letter-spacing: 0 !important;
+}
+html[lang="ar"] body { line-height: 1.6; }
+/* Japanese: a CJK font (loaded by js/i18n.js), no Latin tracking. */
+html[lang="ja"] body,
+html[lang="ja"] body *:not(.material-symbols-outlined):not(kbd):not(code):not(pre):not(.rn-name):not(.rn-name *) {
+  font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif !important;
+  letter-spacing: 0 !important;
+}
+/* Uppercase labels make no sense for non-Latin scripts. */
+html[lang="ar"] .uppercase, html[lang="ja"] .uppercase { text-transform: none; }
+/* Empty dir="auto" fields resolve to LTR, which right-clips an Arabic placeholder.
+   While the placeholder shows, follow the page direction; typed text still auto-detects. */
+html[dir="rtl"] input[dir="auto"]:placeholder-shown,
+html[dir="rtl"] textarea[dir="auto"]:placeholder-shown,
+html[dir="rtl"] .editor-content[dir="auto"]:empty { direction: rtl; }

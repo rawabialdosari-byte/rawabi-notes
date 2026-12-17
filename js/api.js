@@ -1,208 +1,180 @@
 /* ============================================================================
- * Rawabi Notes — data layer  (RawabiAuth + RawabiApi)
+ * Rawabi Notes — data layer  (RawabiApi)
  * ----------------------------------------------------------------------------
- * Phase 1 runs entirely on a localStorage mock store (USE_BACKEND = false), so
- * every screen is fully interactive with no server. The method surface below
- * matches the planned Spring Boot REST endpoints one-to-one — in Phase 5 flip
- * USE_BACKEND to true and no page needs to change.
+ * Rawabi Notes is an open-access, browser-based personal workspace: there are
+ * no accounts. Notes, categories and preferences live in this browser's
+ * localStorage and persist across refreshes and visits.
  *
- *   REST mapping (USE_BACKEND = true):
- *     POST   /api/auth/login          GET    /api/notes
- *     POST   /api/auth/register       GET    /api/notes/{id}
- *     GET    /api/notes/search?q=     POST   /api/notes
- *     PATCH  /api/notes/{id}          DELETE /api/notes/{id}
- *     GET    /api/categories          POST   /api/categories
- *     DELETE /api/categories/{id}
+ *   rawabi_ws_notes        array of notes
+ *   rawabi_ws_categories   array of categories
  *
- * Note: the mock stores credentials in plaintext in localStorage — that's fine
- * for a static demo, and moot once the real backend owns authentication.
+ * The method surface (RawabiApi.notes / categories) is async and matches a
+ * REST shape, so a server could be added later without changing the pages.
+ *
+ * Migration: earlier versions stored data per local "account"
+ * (rawabi_notes__<id> / rawabi_cats__<id>). On first load this version copies
+ * that data into the workspace ONCE, only if the workspace is still empty, and
+ * never deletes the old keys — so no existing notes can be lost.
  * ========================================================================== */
 (function (global) {
   'use strict';
 
-  const USE_BACKEND = false;      // Phase 5: set to true to use the Spring Boot API
-  const API_BASE = '/api';        // REST base path used when USE_BACKEND is true
-
   const KEY = {
-    user: 'rawabi_user',          // current session
-    users: 'rawabi_users',        // registered accounts
-    notes: 'rawabi_notes',
-    cats: 'rawabi_categories',
-    seeded: 'rawabi_seeded_v1',
+    notes: 'rawabi_ws_notes',
+    cats: 'rawabi_ws_categories',
+    migrated: 'rawabi_ws_migrated_v1',
   };
 
   /* ----------------------------- helpers -------------------------------- */
+  const tr = (k) => (global.RawabiI18n ? global.RawabiI18n.t(k) : k);
   const read = (k, def) => {
     try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; }
     catch (_) { return def; }
   };
-  const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const write = (k, v) => {
+    try { localStorage.setItem(k, JSON.stringify(v)); }
+    catch (e) {
+      throw new Error(tr('errors.storage_full'));
+    }
+  };
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const stamp = () => {
     const d = new Date(), p = (n) => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   };
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  const fold = (s) => String(s == null ? '' : s).toLowerCase().replace(/ı/g, 'i').replace(/ß/g, 'ss').normalize('NFKD')
+    .replace(/[̀-ًͯ-ٰٟـ]/g, '')
+    .replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
 
-  /* ------------- per-user, empty-by-default workspace store ------------- */
-  // Notes and categories are scoped to the signed-in account. A brand-new
-  // account therefore starts with a completely empty workspace, and the notes
-  // it creates are saved under its own keys — never shared with other accounts.
-  const notesKey = (id) => 'rawabi_notes__' + id;
-  const catsKey  = (id) => 'rawabi_cats__'  + id;
-  const currentUserId = () => { const u = read(KEY.user, null); return u && u.id != null ? String(u.id) : null; };
+  const getNotes = () => arr(read(KEY.notes, []));
+  const setNotes = (a) => write(KEY.notes, a);
+  const getCats = () => arr(read(KEY.cats, []));
+  const setCats = (a) => write(KEY.cats, a);
 
-  const userNotes    = () => { const id = currentUserId(); return id ? read(notesKey(id), []) : []; };
-  const setUserNotes = (arr) => { const id = currentUserId(); if (id) write(notesKey(id), arr); };
-  const userCats     = () => { const id = currentUserId(); return id ? read(catsKey(id), []) : []; };
-  const setUserCats  = (arr) => { const id = currentUserId(); if (id) write(catsKey(id), arr); };
+  /* ------------------- one-time, non-destructive migration ---------------- */
+  (function migrate() {
+    try {
+      if (read(KEY.migrated, false)) return;
+      if (getNotes().length || getCats().length) { write(KEY.migrated, true); return; }
 
-  /* ------------------------ one-time clean slate ------------------------ */
-  // Any browser that used the earlier shared/demo data is reset once: no demo
-  // account, no seeded notes, no seeded categories. New accounts start fresh.
-  (function reset() {
-    if (read('rawabi_init_v3', false)) return;
-    ['rawabi_notes', 'rawabi_categories', 'rawabi_seeded_v1', 'rawabi_users', 'rawabi_user']
-      .forEach((k) => localStorage.removeItem(k));
-    Object.keys(localStorage)
-      .filter((k) => k.indexOf('rawabi_notes__') === 0 || k.indexOf('rawabi_cats__') === 0)
-      .forEach((k) => localStorage.removeItem(k));
-    write('rawabi_init_v3', true);
+      const keys = Object.keys(localStorage);
+      const session = read('rawabi_user', null);
+      const sessionId = session && session.id != null ? String(session.id) : null;
+      // The last signed-in account's data first, then any other local accounts.
+      const ids = [...new Set(keys
+        .filter((k) => k.indexOf('rawabi_notes__') === 0 || k.indexOf('rawabi_cats__') === 0)
+        .map((k) => k.replace(/^rawabi_(notes|cats)__/, '')))]
+        .sort((a, b) => (a === sessionId ? -1 : b === sessionId ? 1 : a.localeCompare(b)));
+
+      const notes = [], seenIds = new Set();
+      const cats = [], seenCats = new Set();
+      ids.forEach((id) => {
+        arr(read('rawabi_notes__' + id, [])).forEach((n) => {
+          if (!n || typeof n !== 'object') return;
+          const copy = { ...n };
+          if (copy.id == null || seenIds.has(String(copy.id))) copy.id = uid();
+          seenIds.add(String(copy.id));
+          notes.push(copy);
+        });
+        arr(read('rawabi_cats__' + id, [])).forEach((c) => {
+          if (!c || !c.name) return;
+          const k = String(c.name).toLowerCase();
+          if (seenCats.has(k)) return;
+          seenCats.add(k);
+          cats.push({ id: c.id || uid(), name: c.name, description: c.description || '' });
+        });
+      });
+      if (notes.length) setNotes(notes);
+      if (cats.length) setCats(cats);
+
+      // Carry over the last account's AI activity history, if any.
+      if (sessionId && !localStorage.getItem('rawabi_ai_history_v2')) {
+        const h = localStorage.getItem('rawabi_ai_history__' + sessionId);
+        if (h) localStorage.setItem('rawabi_ai_history_v2', h);
+      }
+      write(KEY.migrated, true);
+    } catch (_) { /* never block the app on migration problems */ }
   })();
 
-  /* ------------------------------- auth --------------------------------- */
-  const RawabiAuth = {
-    USER_KEY: KEY.user,
-    isAuthed() { return !!read(KEY.user, null); },
-    currentUser() { return read(KEY.user, null); },
-    requireAuth() { if (!this.isAuthed()) location.href = 'login.html'; },
-    logout() { localStorage.removeItem(KEY.user); },
-  };
-
-  /* --------------------- REST helper (USE_BACKEND) ---------------------- */
-  async function rest(path, opts = {}) {
-    const user = RawabiAuth.currentUser();
-    const res = await fetch(API_BASE + path, {
-      method: opts.method || 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(user && user.token ? { Authorization: 'Bearer ' + user.token } : {}),
-      },
-      body: opts.body ? JSON.stringify(opts.body) : undefined,
-    });
-    if (!res.ok) {
-      let msg = 'Request failed (' + res.status + ')';
-      try { msg = (await res.json()).message || msg; } catch (_) {}
-      throw new Error(msg);
-    }
-    return res.status === 204 ? null : res.json();
-  }
-
-  /* --------------------------- mock backend ----------------------------- */
-  const mock = {
-    auth: {
-      async login({ email, password }) {
-        const u = read(KEY.users, []).find(x => x.email.toLowerCase() === String(email).toLowerCase());
-        if (!u || u.password !== password) throw new Error('Invalid email or password.');
-        const session = { id: u.id, name: u.name, email: u.email };
-        write(KEY.user, session);
-        return session;
-      },
-      async register({ name, email, password }) {
-        const users = read(KEY.users, []);
-        if (users.some(x => x.email.toLowerCase() === String(email).toLowerCase())) {
-          throw new Error('An account with this email already exists.');
-        }
-        const u = { id: uid(), name, email, password };
-        users.push(u);
-        write(KEY.users, users);
-        const session = { id: u.id, name: u.name, email: u.email };
-        write(KEY.user, session);
-        return session;
-      },
-    },
+  /* --------------------------- local store ------------------------------ */
+  const local = {
     notes: {
-      async list() { return userNotes().slice(); },
-      async get(id) { return userNotes().find(n => String(n.id) === String(id)) || null; },
+      async list() { return getNotes().slice(); },
+      async get(id) { return getNotes().find(n => String(n.id) === String(id)) || null; },
       async create(p) {
-        const notes = userNotes();
+        const notes = getNotes();
         const n = {
           id: uid(),
           title: p.title || 'Untitled',
           content: p.content || '',
+          html: p.html || '',            // optional rich-text version of `content`
           category: p.category || '',
           tags: p.tags || [],
           pinned: false, favorite: false,
           createdAt: stamp(), updatedAt: stamp(),
         };
         notes.unshift(n);
-        setUserNotes(notes);
+        setNotes(notes);
         return n;
       },
       async update(id, patch) {
-        const notes = userNotes();
+        const notes = getNotes();
         const i = notes.findIndex(n => String(n.id) === String(id));
-        if (i < 0) throw new Error('Note not found.');
+        if (i < 0) throw new Error(tr('errors.note_not_found'));
         notes[i] = { ...notes[i], ...patch, updatedAt: stamp() };
-        setUserNotes(notes);
+        setNotes(notes);
         return notes[i];
       },
       async remove(id) {
-        setUserNotes(userNotes().filter(n => String(n.id) !== String(id)));
+        setNotes(getNotes().filter(n => String(n.id) !== String(id)));
       },
+      // Case-, accent- and diacritic-insensitive; Arabic letter variants match
+      // (إ/أ/آ → ا, ى → ي, ة → ه), so "الإجتماع" finds "الاجتماع" and "reunion" finds "Réunion".
       async search(q) {
-        q = String(q || '').trim().toLowerCase();
-        const all = userNotes();
+        q = fold(q).trim();
+        const all = getNotes();
         if (!q) return all.slice();
         return all.filter(n =>
-          (n.title || '').toLowerCase().includes(q) ||
-          (n.content || '').toLowerCase().includes(q) ||
-          (n.category || '').toLowerCase().includes(q));
+          fold(n.title).includes(q) ||
+          fold(n.content).includes(q) ||
+          fold(n.category).includes(q) ||
+          (n.tags || []).some(t => fold(t).includes(q)));
       },
-      async saveAll(arr) { setUserNotes(Array.isArray(arr) ? arr : []); return userNotes().slice(); },
+      async saveAll(a) { setNotes(arr(a)); return getNotes().slice(); },
     },
     categories: {
       async list() {
-        const cats = userCats();
-        const notes = userNotes();
-        return cats.map(c => ({ ...c, count: notes.filter(n => n.category === c.name).length }));
+        const notes = getNotes();
+        return getCats().map(c => ({ ...c, count: notes.filter(n => n.category === c.name).length }));
       },
       async create({ name, description }) {
-        const cats = userCats();
+        const cats = getCats();
         const c = { id: uid(), name, description: description || '' };
         cats.push(c);
-        setUserCats(cats);
+        setCats(cats);
         return c;
       },
-      async remove(id) {
-        setUserCats(userCats().filter(c => String(c.id) !== String(id)));
+      // Rename / re-describe. Notes filed under the old name move with it.
+      async update(id, { name, description }) {
+        const cats = getCats();
+        const i = cats.findIndex(c => String(c.id) === String(id));
+        if (i < 0) throw new Error(tr('errors.category_not_found'));
+        const old = cats[i].name;
+        cats[i] = { ...cats[i], name: name != null ? name : old, description: description != null ? description : cats[i].description };
+        if (cats[i].name !== old) {
+          const notes = getNotes();
+          if (notes.some(n => n.category === old)) setNotes(notes.map(n => (n.category === old ? { ...n, category: cats[i].name } : n)));
+        }
+        setCats(cats);
+        return cats[i];
       },
-      async saveAll(arr) { setUserCats(Array.isArray(arr) ? arr : []); return userCats().slice(); },
+      async remove(id) {
+        setCats(getCats().filter(c => String(c.id) !== String(id)));
+      },
+      async saveAll(a) { setCats(arr(a)); return getCats().slice(); },
     },
   };
 
-  /* ------------------------- REST backend shim -------------------------- */
-  const backend = {
-    auth: {
-      login: (b) => rest('/auth/login', { method: 'POST', body: b }).then(s => (write(KEY.user, s), s)),
-      register: (b) => rest('/auth/register', { method: 'POST', body: b }).then(s => (write(KEY.user, s), s)),
-    },
-    notes: {
-      list: () => rest('/notes'),
-      get: (id) => rest('/notes/' + id),
-      create: (b) => rest('/notes', { method: 'POST', body: b }),
-      update: (id, b) => rest('/notes/' + id, { method: 'PATCH', body: b }),
-      remove: (id) => rest('/notes/' + id, { method: 'DELETE' }),
-      search: (q) => rest('/notes/search?q=' + encodeURIComponent(q || '')),
-      saveAll: (b) => rest('/notes/bulk', { method: 'PUT', body: b }),
-    },
-    categories: {
-      list: () => rest('/categories'),
-      create: (b) => rest('/categories', { method: 'POST', body: b }),
-      remove: (id) => rest('/categories/' + id, { method: 'DELETE' }),
-      saveAll: (b) => rest('/categories/bulk', { method: 'PUT', body: b }),
-    },
-  };
-
-  global.RawabiAuth = RawabiAuth;
-  global.RawabiApi = USE_BACKEND ? backend : mock;
+  global.RawabiApi = local;
 })(window);

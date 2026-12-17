@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="light" lang="en">
+<html data-i18n-title="dashboard.dashboard" class="light" lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -9,50 +9,68 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script src="js/tailwind.config.js"></script>
 <script src="js/theme.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/brand.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600&family=Alexandria:wght@300..700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <link href="css/styles.css" rel="stylesheet"/>
 </head>
 <body class="font-body-md text-body-md overflow-x-hidden">
 <div id="app-shell" data-active="dashboard" data-title="Dashboard"></div>
 
 <main class="app-main">
-  <div class="p-xl max-w-container-max mx-auto">
+  <div class="p-md sm:p-lg md:p-xl max-w-container-max mx-auto rw-has-fab">
     <!-- Welcome -->
+    <!-- First-visit welcome (shown only while the workspace is empty) -->
+    <section id="welcome" class="hidden mb-xl bg-surface-container-lowest border border-outline-variant rounded-2xl p-lg md:p-xl card-shadow">
+      <div class="flex flex-col md:flex-row md:items-center gap-lg">
+        <div class="flex-1">
+          <span class="rw-welcome-logo block" data-rw-logo></span>
+          <p data-i18n="dashboard.welcome_to_your_personal_notes_workspace" class="mt-md font-body-lg text-body-lg text-on-surface max-w-xl">Welcome to your personal notes workspace. No sign-up needed — everything you write is saved privately in this browser.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row md:flex-col gap-sm md:w-56">
+          <a href="create-note.html" class="inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-lg py-2.5 rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span> <span data-i18n="dashboard.write_your_first_note">Write your first note</span></a>
+          <a href="empty-state.html" class="inline-flex items-center justify-center gap-2 bg-surface border border-outline-variant text-on-surface px-lg py-2.5 rounded-lg font-label-md text-label-md hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard_customize</span> <span data-i18n="common.start_from_a_template">Start from a template</span></a>
+        </div>
+      </div>
+    </section>
+
     <section class="mb-xl">
       <div class="flex items-center gap-md">
         <div class="bg-primary-container p-4 rounded-2xl">
-          <span class="material-symbols-outlined text-on-primary-container text-[32px]" style="font-variation-settings:'FILL' 1;">wb_sunny</span>
+          <span class="material-symbols-outlined text-on-primary-container text-[32px]" aria-hidden="true" style="font-variation-settings:'FILL' 1;">wb_sunny</span>
         </div>
         <div>
-          <h2 id="greeting" class="font-headline-lg text-headline-lg text-primary tracking-tight">Good morning</h2>
-          <p class="text-on-surface-variant font-body-md mt-1">Here's what's happening with your notes today.</p>
+          <h2 id="greeting" data-i18n-skip class="font-headline-lg text-headline-lg text-primary tracking-tight">Good morning</h2>
+          <p data-i18n="dashboard.here_s_what_s_happening_with" class="text-on-surface-variant font-body-md mt-1">Here's what's happening with your notes today.</p>
         </div>
       </div>
     </section>
 
     <!-- Stats -->
-    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-lg mb-xl">
-      <div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl card-shadow flex flex-col gap-sm">
+    <section id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-md md:gap-lg mb-xl" data-i18n-attr="aria-label:dashboard.workspace_overview">
+      <div class="bg-surface-container-lowest border border-outline-variant p-md md:p-lg rounded-xl card-shadow flex flex-col gap-sm">
         <div class="flex justify-between items-start">
-          <span class="material-symbols-outlined text-primary bg-primary/10 p-2 rounded-lg">description</span>
-          <span id="notes-trend" class="text-xs text-green-600 bg-green-50 px-2 py-1 rounded font-medium hidden">+12%</span>
+          <span class="material-symbols-outlined text-primary bg-primary/10 p-2 rounded-lg" aria-hidden="true">description</span>
         </div>
-        <p class="text-on-surface-variant font-label-md">Total Notes</p>
-        <h3 id="stat-notes" class="font-headline-md text-headline-md text-primary">0</h3>
+        <p data-i18n="dashboard.total_notes" class="text-on-surface-variant font-label-md">Total Notes</p>
+        <p id="stat-notes" class="font-headline-md text-headline-md text-primary">0</p>
       </div>
-      <div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl card-shadow flex flex-col gap-sm">
-        <div class="flex justify-between items-start"><span class="material-symbols-outlined text-primary bg-primary/10 p-2 rounded-lg">folder</span></div>
-        <p class="text-on-surface-variant font-label-md">Categories</p>
-        <h3 id="stat-cats" class="font-headline-md text-headline-md text-primary">0</h3>
+      <div class="bg-surface-container-lowest border border-outline-variant p-md md:p-lg rounded-xl card-shadow flex flex-col gap-sm">
+        <div class="flex justify-between items-start"><span class="material-symbols-outlined text-primary bg-primary/10 p-2 rounded-lg" aria-hidden="true">folder</span></div>
+        <p data-i18n="common.categories" class="text-on-surface-variant font-label-md">Categories</p>
+        <p id="stat-cats" class="font-headline-md text-headline-md text-primary">0</p>
       </div>
-      <div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl card-shadow flex flex-col gap-sm">
-        <div class="flex justify-between items-start"><span class="material-symbols-outlined text-primary bg-primary/10 p-2 rounded-lg" style="font-variation-settings:'FILL' 1;">star</span></div>
-        <p class="text-on-surface-variant font-label-md">Favorites</p>
-        <h3 id="stat-favs" class="font-headline-md text-headline-md text-primary">0</h3>
+      <div class="bg-surface-container-lowest border border-outline-variant p-md md:p-lg rounded-xl card-shadow flex flex-col gap-sm">
+        <div class="flex justify-between items-start"><span class="material-symbols-outlined text-primary bg-primary/10 p-2 rounded-lg" aria-hidden="true" style="font-variation-settings:'FILL' 1;">star</span></div>
+        <p data-i18n="common.favorites" class="text-on-surface-variant font-label-md">Favorites</p>
+        <p id="stat-favs" class="font-headline-md text-headline-md text-primary">0</p>
       </div>
-      <div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl card-shadow flex flex-col gap-sm">
-        <div class="flex justify-between items-start"><span class="material-symbols-outlined text-primary bg-primary/10 p-2 rounded-lg">push_pin</span></div>
-        <p class="text-on-surface-variant font-label-md">Pinned</p>
-        <h3 id="stat-pins" class="font-headline-md text-headline-md text-primary">0</h3>
+      <div class="bg-surface-container-lowest border border-outline-variant p-md md:p-lg rounded-xl card-shadow flex flex-col gap-sm">
+        <div class="flex justify-between items-start"><span class="material-symbols-outlined text-primary bg-primary/10 p-2 rounded-lg" aria-hidden="true">push_pin</span></div>
+        <p data-i18n="common.pinned" class="text-on-surface-variant font-label-md">Pinned</p>
+        <p id="stat-pins" class="font-headline-md text-headline-md text-primary">0</p>
       </div>
     </section>
 
@@ -60,24 +78,24 @@
       <!-- Quick actions + activity -->
       <div class="col-span-12 lg:col-span-4 flex flex-col gap-lg">
         <div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl card-shadow">
-          <h4 class="font-label-md text-on-surface-variant mb-md uppercase tracking-wider">Quick Actions</h4>
+          <h2 data-i18n="dashboard.quick_actions" class="font-label-md text-on-surface-variant mb-md uppercase tracking-wider">Quick Actions</h2>
           <div class="flex flex-col gap-sm">
-            <a href="create-note.html" class="flex items-center gap-3 w-full p-4 rounded-lg bg-surface hover:bg-surface-container transition-colors text-left border border-outline-variant/30">
-              <span class="material-symbols-outlined text-primary">add_circle</span>
-              <span class="font-body-md font-medium">New Note</span>
+            <a href="create-note.html" class="flex items-center gap-3 w-full p-4 rounded-lg bg-surface hover:bg-surface-container transition-colors text-start border border-outline-variant/30">
+              <span class="material-symbols-outlined text-primary" aria-hidden="true">add_circle</span>
+              <span data-i18n="common.new_note_2" class="font-body-md font-medium">New Note</span>
             </a>
-            <a href="ai-assistant.html" class="flex items-center gap-3 w-full p-4 rounded-lg bg-surface hover:bg-surface-container transition-colors text-left border border-outline-variant/30">
-              <span class="material-symbols-outlined text-secondary">auto_awesome</span>
-              <span class="font-body-md font-medium">AI Summary</span>
+            <a href="ai-assistant.html" class="flex items-center gap-3 w-full p-4 rounded-lg bg-surface hover:bg-surface-container transition-colors text-start border border-outline-variant/30">
+              <span class="material-symbols-outlined text-secondary" aria-hidden="true">auto_awesome</span>
+              <span data-i18n="dashboard.ai_summary" class="font-body-md font-medium">AI Summary</span>
             </a>
-            <button id="voice-memo" class="flex items-center gap-3 w-full p-4 rounded-lg bg-surface hover:bg-surface-container transition-colors text-left border border-outline-variant/30">
-              <span class="material-symbols-outlined text-tertiary">mic</span>
-              <span class="font-body-md font-medium">Voice Memo</span>
+            <button id="voice-memo" class="flex items-center gap-3 w-full p-4 rounded-lg bg-surface hover:bg-surface-container transition-colors text-start border border-outline-variant/30">
+              <span class="material-symbols-outlined text-tertiary" aria-hidden="true">mic</span>
+              <span data-i18n="dashboard.voice_memo" class="font-body-md font-medium">Voice Memo</span>
             </button>
           </div>
         </div>
         <div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl card-shadow flex-1">
-          <h4 class="font-label-md text-on-surface-variant mb-md uppercase tracking-wider">Activity Timeline</h4>
+          <h2 data-i18n="dashboard.activity_timeline" class="font-label-md text-on-surface-variant mb-md uppercase tracking-wider">Activity Timeline</h2>
           <div id="activity" class="space-y-6"></div>
         </div>
       </div>
@@ -85,8 +103,8 @@
       <!-- Recent notes -->
       <div class="col-span-12 lg:col-span-8 flex flex-col gap-lg">
         <div class="flex justify-between items-center">
-          <h4 class="font-label-md text-on-surface-variant uppercase tracking-wider">Recent Notes</h4>
-          <a href="all-notes.html" class="text-primary font-label-md hover:underline">View All</a>
+          <h2 data-i18n="dashboard.recent_notes" class="font-label-md text-on-surface-variant uppercase tracking-wider">Recent Notes</h2>
+          <a data-i18n="dashboard.view_all" href="all-notes.html" class="text-primary font-label-md hover:underline">View All</a>
         </div>
         <div id="recent-notes" class="grid grid-cols-1 md:grid-cols-2 gap-lg"></div>
       </div>
@@ -94,105 +112,98 @@
   </div>
 </main>
 
-<a href="create-note.html" class="fixed bottom-lg right-lg h-14 w-14 rounded-2xl bg-primary text-on-primary shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-50 group">
-  <span class="material-symbols-outlined text-[28px]" style="font-variation-settings:'FILL' 1;">add</span>
-  <span class="absolute right-full mr-4 bg-primary text-on-primary px-3 py-1.5 rounded-lg text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">New Note</span>
+<a data-i18n-attr="aria-label:common.new_note" href="create-note.html" aria-label="New note" class="rw-fab-mobile fixed bottom-lg end-lg h-14 w-14 rounded-2xl bg-primary text-on-primary shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-50 group">
+  <span class="material-symbols-outlined text-[28px]" aria-hidden="true" style="font-variation-settings:'FILL' 1;">add</span>
+  <span data-i18n="common.new_note_2" class="absolute end-full me-4 bg-primary text-on-primary px-3 py-1.5 rounded-lg text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">New Note</span>
 </a>
 
 <script src="js/api.js"></script>
+<script src="js/utils.js"></script>
 <script src="js/shell.js"></script>
 <script>
-  RawabiAuth.requireAuth();
+  const { esc } = RawabiUtil;
+  const I = RawabiI18n, t = I.t;
 
   const partOfDay = () => { const h = new Date().getHours(); return h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'; };
-
-  function relTime(stamp) {
-    if (!stamp) return '';
-    const then = new Date(stamp.replace(' ', 'T')), now = new Date();
-    const mins = Math.round((now - then) / 60000);
-    if (isNaN(mins)) return stamp;
-    if (mins < 1) return 'Just now';
-    if (mins < 60) return mins + ' min ago';
-    const hrs = Math.round(mins / 60);
-    if (hrs < 24) return hrs + (hrs === 1 ? ' hour ago' : ' hours ago');
-    const days = Math.round(hrs / 24);
-    if (days === 1) return 'Yesterday';
-    if (days < 7) return days + ' days ago';
-    return then.toLocaleDateString([], { month: 'short', day: 'numeric' });
-  }
 
   function renderActivity(notes) {
     const el = document.getElementById('activity');
     const recent = notes.slice().sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||'')).slice(0, 4);
-    if (!recent.length) { el.innerHTML = '<p class="font-body-sm text-body-sm text-on-surface-variant">No recent activity yet.</p>'; return; }
+    if (!recent.length) { el.innerHTML = '<p class="font-body-sm text-body-sm text-on-surface-variant">' + esc(t('dashboard.no_recent_activity')) + '</p>'; return; }
     el.innerHTML = recent.map((n, i) => {
       const last = i === recent.length - 1;
       return `<div class="flex gap-4 relative">
-        ${last ? '' : '<div class="absolute left-[11px] top-8 bottom-0 w-[2px] bg-outline-variant"></div>'}
-        <div class="h-6 w-6 rounded-full bg-primary-fixed flex items-center justify-center z-10 flex-none"><span class="material-symbols-outlined text-[14px] text-on-primary-fixed">edit</span></div>
-        <div><p class="font-body-sm text-on-surface"><span class="font-semibold">Updated</span> <a href="create-note.html?id=${n.id}" class="hover:text-primary transition-colors">${n.title}</a></p><span class="text-xs text-on-surface-variant">${relTime(n.updatedAt)}</span></div>
+        ${last ? '' : '<div class="absolute top-8 bottom-0 w-[2px] bg-outline-variant" style="inset-inline-start:11px"></div>'}
+        <div class="h-6 w-6 rounded-full bg-primary-fixed flex items-center justify-center z-10 flex-none"><span class="material-symbols-outlined text-[14px] text-on-primary-fixed" aria-hidden="true">edit</span></div>
+        <div class="min-w-0"><p class="font-body-sm text-on-surface break-words"><span class="font-semibold">${esc(t('dashboard.updated'))}</span> <a dir="auto" href="create-note.html?id=${encodeURIComponent(n.id)}" class="hover:text-primary transition-colors">${esc(n.title || t('common.untitled'))}</a></p><span class="text-xs text-on-surface-variant">${esc(I.relative(n.updatedAt))}</span></div>
       </div>`;
     }).join('');
   }
 
-  // Voice Memo — dictates a note via the Web Speech API where supported.
+  // Voice Memo — dictates a note via the Web Speech API in the selected language.
+  let listening = false;
   (function initVoice() {
     const btn = document.getElementById('voice-memo');
     const label = btn.querySelector('span:last-child');
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      btn.addEventListener('click', () => RawabiShell.toast('Voice memo needs a browser with speech recognition and a microphone', 'error'));
+      btn.addEventListener('click', () => RawabiShell.toast(t('dashboard.voice_unsupported'), 'error'));
       return;
     }
-    let rec = null, listening = false, transcript = '';
+    let rec = null, transcript = '';
     btn.addEventListener('click', () => {
       if (listening) { rec && rec.stop(); return; }
       transcript = '';
-      rec = new SR(); rec.continuous = true; rec.interimResults = false; rec.lang = 'en-US';
+      rec = new SR(); rec.continuous = true; rec.interimResults = false; rec.lang = I.locale();
       rec.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) transcript += e.results[i][0].transcript + ' '; };
-      rec.onerror = () => RawabiShell.toast('Microphone unavailable or permission denied', 'error');
+      rec.onerror = () => RawabiShell.toast(t('dashboard.mic_denied'), 'error');
       rec.onend = async () => {
-        listening = false; label.textContent = 'Voice Memo'; btn.classList.remove('bg-error-container');
+        listening = false; label.textContent = t('dashboard.voice_memo'); btn.classList.remove('bg-error-container');
         const text = transcript.trim();
         if (text) {
-          await RawabiApi.notes.create({ title: 'Voice memo — ' + new Date().toLocaleDateString(), content: text });
-          RawabiShell.toast('Voice memo saved');
-          location.reload();
+          await RawabiApi.notes.create({ title: t('dashboard.voice_memo_title', { date: I.date(new Date(), { dateStyle: 'medium' }) }), content: text });
+          RawabiShell.toast(t('dashboard.voice_saved'));
+          render();
         }
       };
-      try { rec.start(); listening = true; label.textContent = 'Listening… tap to stop'; btn.classList.add('bg-error-container'); }
-      catch (_) { RawabiShell.toast('Could not start recording', 'error'); }
+      try { rec.start(); listening = true; label.textContent = t('dashboard.listening'); btn.classList.add('bg-error-container'); }
+      catch (_) { RawabiShell.toast(t('dashboard.could_not_record'), 'error'); }
     });
   })();
 
-  (async () => {
-    const user = RawabiAuth.currentUser();
-    if (user) document.getElementById('greeting').textContent = 'Good ' + partOfDay() + ', ' + (user.name || user.email.split('@')[0]);
+  async function render() {
+    document.getElementById('greeting').textContent = t('dashboard.good_' + partOfDay());
+    if (listening) document.querySelector('#voice-memo span:last-child').textContent = t('dashboard.listening');
     const [notes, cats] = await Promise.all([RawabiApi.notes.list(), RawabiApi.categories.list()]);
-    document.getElementById('stat-notes').textContent = notes.length;
-    document.getElementById('notes-trend').classList.toggle('hidden', notes.length === 0);
-    document.getElementById('stat-cats').textContent = cats.length;
-    document.getElementById('stat-favs').textContent = notes.filter(n => n.favorite).length;
-    document.getElementById('stat-pins').textContent = notes.filter(n => n.pinned).length;
+    document.getElementById('welcome').classList.toggle('hidden', notes.length > 0);
+    // A brand-new workspace shows the welcome card instead of a row of zeros.
+    document.getElementById('stats').classList.toggle('hidden', notes.length === 0 && cats.length === 0);
+    document.getElementById('stat-notes').textContent = I.num(notes.length);
+    document.getElementById('stat-cats').textContent = I.num(cats.length);
+    document.getElementById('stat-favs').textContent = I.num(notes.filter(n => n.favorite).length);
+    document.getElementById('stat-pins').textContent = I.num(notes.filter(n => n.pinned).length);
     renderActivity(notes);
 
     const grid = document.getElementById('recent-notes');
-    grid.innerHTML = notes.slice(0, 4).map(n => `
-      <a href="create-note.html?id=${n.id}" class="group bg-surface-container-lowest border border-outline-variant p-lg rounded-xl card-shadow hover:border-primary transition-all cursor-pointer relative overflow-hidden block">
+    const recent = notes.slice().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 4);
+    grid.innerHTML = recent.map(n => `
+      <a href="create-note.html?id=${encodeURIComponent(n.id)}" class="group bg-surface-container-lowest border border-outline-variant p-lg rounded-xl card-shadow hover:border-primary transition-all cursor-pointer relative overflow-hidden block">
         <div class="flex gap-2 mb-md">
-          <span class="px-2 py-0.5 bg-surface-variant text-[10px] font-bold rounded text-on-surface-variant uppercase">${n.category || 'General'}</span>
+          <span class="px-2 py-0.5 bg-surface-variant text-[10px] font-bold rounded text-on-surface-variant uppercase">${esc(n.category || t('common.general'))}</span>
         </div>
-        <h5 class="font-headline-md text-body-lg font-bold text-on-surface mb-2">${n.title}</h5>
-        <p class="text-on-surface-variant text-body-sm line-clamp-3 mb-4">${(n.content || '').slice(0, 160)}</p>
+        <h3 dir="auto" class="font-headline-md text-body-lg font-bold text-on-surface mb-2 [overflow-wrap:anywhere]">${esc(n.title || t('common.untitled'))}</h3>
+        <p dir="auto" class="text-on-surface-variant text-body-sm line-clamp-3 mb-4 [overflow-wrap:anywhere]">${esc((n.content || '').slice(0, 160))}</p>
         <div class="flex items-center justify-between border-t border-outline-variant/30 pt-md mt-auto">
           <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-[16px] text-on-surface-variant">calendar_today</span>
-            <span class="text-[12px] text-on-surface-variant">${n.updatedAt || ''}</span>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">calendar_today</span>
+            <span class="text-[12px] text-on-surface-variant">${esc(I.date(n.updatedAt))}</span>
           </div>
-          ${n.favorite ? '<span class="material-symbols-outlined text-[18px] text-primary" style="font-variation-settings:\'FILL\' 1;">star</span>' : ''}
+          ${n.favorite ? '<span class="material-symbols-outlined text-[18px] text-primary" style="font-variation-settings:\'FILL\' 1;" role="img" aria-label="' + esc(t('common.favorites')) + '">star</span>' : ''}
         </div>
-      </a>`).join('') || '<p class="text-on-surface-variant col-span-2">No notes yet. Create your first note.</p>';
-  })();
+      </a>`).join('') || '<p class="text-on-surface-variant col-span-2">' + esc(t('dashboard.no_notes_create_first')) + '</p>';
+  }
+  render();
+  window.addEventListener('rawabi:language', render);
 </script>
 </body>
 </html>

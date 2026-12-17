@@ -1,0 +1,35 @@
+# Rawabi Notes — Netlify configuration
+# The static site is built into dist/ (scripts/build.mjs copies only the app
+# files, so server code and package files are never published). The AI endpoint
+# is the function netlify/functions/ai.mjs, routed to /api/ai by its config.path.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Node used for builds and functions (the Anthropic SDK and @netlify/blobs need >= 20).
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Security headers for every page.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # Microphone is used only by the dashboard's Voice Memo.
+    Permissions-Policy = "camera=(), geolocation=(), payment=(), usb=(), microphone=(self)"
+    # Pages may only talk to this site (connect-src 'self'), so note data cannot
+    # be sent anywhere else even if a script were injected. The Tailwind Play CDN
+    # and Google Fonts are the only third-party sources.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store"

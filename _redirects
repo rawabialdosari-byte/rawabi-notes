@@ -1,1 +1,9 @@
-/*    /404.html    404
+# Rawabi Notes is open access: retired account pages go straight to the app.
+/login.html            /dashboard.html    301
+/register.html         /dashboard.html    301
+/forgot-password.html  /dashboard.html    301
+/profile.html          /dashboard.html    301
+
+# /api/ai is served by netlify/functions/ai.mjs (config.path), which takes
+# precedence over the rules in this file.
+/*                     /404.html          404

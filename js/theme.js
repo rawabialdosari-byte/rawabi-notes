@@ -33,6 +33,7 @@
     el.setAttribute('data-density', read(KEY.density, 'comfortable'));
   }
 
+
   // Apply immediately (this script sits in <head> before body renders).
   apply();
 
